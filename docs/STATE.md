@@ -3,13 +3,14 @@
 Atualizado em: 2026-12-04 por: agente (Claude Code)
 
 ## Fase atual
-Fase 2 — Spec. Gate 1 aceito (19ccc63). `spec.md` e ADR 0001 em draft, aguardando o Gate 2.
+Fase 3 — Plano. Gate 2 aceito (a2638ef). `plan.md` em elaboração em plan mode, aguardando o Gate 3.
 
 ## Gates aceitos
 | Gate | Artefato | Data | Quem aceitou | SHA |
 |---|---|---|---|---|
 | 0 | intent/0001-cubo-magico-tutorial/intent.md | 2026-12-04 | Enzo Santos (usuário da sessão; PO provisório) | 1757869 |
 | 1 | Fundação do repositório (CLAUDE.md, hooks, REVIEW.md, Makefile, CI) | 2026-12-04 | Enzo Santos (usuário da sessão) | 19ccc63 |
+| 2 | intent/0001-cubo-magico-tutorial/spec.md + docs/decisions/0001-stack-web-estatica.md | 2026-12-04 | Enzo Santos (usuário da sessão; PO provisório) | a2638ef |
 
 ## Papéis
 Briefing inicial: "ninguém acumula função". Ao pedir os nomes, só um foi informado.
