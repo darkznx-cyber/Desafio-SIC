@@ -1,0 +1,9 @@
+# esteira SDLC AI-native
+.env
+.env.*
+!.env.example
+secrets/
+.claude/FIX_MODE
+.claude/settings.local.json
+node_modules/
+dist/
