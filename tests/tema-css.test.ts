@@ -48,6 +48,8 @@ const PARES_DE_CONTRASTE: ReadonlyArray<readonly [string, string, number]> = [
   ['borda-controle', 'superficie', 3],
   ['foco', 'fundo', 3],
   ['foco', 'superficie', 3],
+  ['foco', 'suave', 3],
+  ['borda-controle', 'suave', 3],
   ['aviso-borda', 'fundo', 3],
 ];
 
@@ -106,11 +108,12 @@ describe('contraste (CA-02, RF-07)', () => {
 
 /** Valores de declaração (fora dos blocos de tema) que contêm cor literal. */
 const NOMES_DE_COR =
-  /\b(?:black|white|red|green|blue|yellow|orange|purple|pink|gray|grey|silver|navy|teal|lime|aqua|cyan|magenta|maroon|olive|fuchsia|brown|gold|violet|indigo|crimson|tan|ivory|beige|coral|salmon|khaki|plum|orchid|lavender|turquoise)\b/i;
+  /\b(?:black|white|red|green|blue|yellow|orange|purple|pink|gray|grey|silver|navy|teal|lime|aqua|cyan|magenta|maroon|olive|fuchsia|brown|gold|violet|indigo|crimson|tan|ivory|beige|coral|salmon|khaki|plum|orchid|lavender|turquoise|whitesmoke|gainsboro|rebeccapurple|(?:light|dark|medium|pale|deep|hot|sky|steel|slate|dim|royal|dodger|forest|sea|midnight|cornflower)[a-z]*|canvas(?:text)?|buttonface|buttontext|field(?:text)?|highlight(?:text)?|linktext|graytext)\b/i;
 
 function coresLiterais(css: string): string[] {
   const achadas: string[] = [];
   for (const [, propriedade, valorBruto] of css.matchAll(/([\w-]+)\s*:\s*([^;{}]+)(?=[;}])/g)) {
+    if (propriedade === 'color-scheme') continue; // 'dark' e 'light' aqui não são cores
     const valor = valorBruto!
       .replace(/var\([^)]*\)/g, '')
       .replace(/(['"]).*?\1/g, '')
@@ -133,6 +136,10 @@ describe('nenhuma cor literal fora dos blocos de tema (CA-01, RF-01)', () => {
     expect(coresLiterais('a { color: #fff; }')).toHaveLength(1);
     expect(coresLiterais('a { background: rgba(0, 0, 0, 0.5); }')).toHaveLength(1);
     expect(coresLiterais('a { border-color: red; }')).toHaveLength(1);
+    for (const nome of ['lightgreen', 'darkred', 'skyblue', 'steelblue', 'whitesmoke', 'rebeccapurple', 'Canvas', 'ButtonFace']) {
+      expect(coresLiterais(`a { color: ${nome}; }`), nome).toHaveLength(1);
+    }
+    expect(coresLiterais('a { color-scheme: dark; }')).toEqual([]);
     expect(coresLiterais('a { color: var(--texto); border: 1px solid var(--borda); background: transparent; }')).toEqual([]);
     expect(coresLiterais("a { font-family: 'Segoe UI', Arial, sans-serif; }")).toEqual([]);
   });
@@ -228,6 +235,10 @@ describe('micro-interações (RF-10)', () => {
     expect(CSS).toMatch(/\.trilha:hover[^{]*\{[^}]*var\(--brilho\)/);
     expect(CSS).toMatch(/\.trilha:focus-within[^{]*\{[^}]*var\(--brilho\)/);
     expect(CSS).toMatch(/button:hover[^{]*\{[^}]*var\(--brilho\)/);
+    for (const alvo of ['button', '\\.botao-link', 'select']) {
+      expect(CSS, `${alvo}:focus-visible`).toMatch(new RegExp(`${alvo}:focus-visible[^{]*\\{[^}]*var\\(--brilho\\)`));
+    }
+    expect(CSS).toMatch(/a:focus-visible[^{]*\{[^}]*var\(--brilho\)/);
     expect(CSS).not.toMatch(/:focus-visible\s*\{[^}]*outline:\s*none/);
   });
 

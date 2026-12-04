@@ -51,7 +51,6 @@ Briefing inicial: "ninguém acumula função". Ao pedir os nomes, só um foi inf
 - 2026-12-04 (0002): caminho curto (spec enxuta, sem ADR, plano em plan mode). O push da 0002 foi autorizado pelo usuário.
 
 ## Perguntas pendentes
-- (0002) Lighthouse nos dois temas: precisa de autorização para rodar `npx lighthouse`.
 - Nomes de tech lead, code owner e release manager (bloqueia a revisão do PR na Fase 6, não a Fase 2).
 - Data e responsável do teste de usabilidade.
 
@@ -74,6 +73,8 @@ Briefing inicial: "ninguém acumula função". Ao pedir os nomes, só um foi inf
 ## Evidência 0002 (2026-12-04)
 - Build, 227 testes e `eslint . --ignore-pattern ".claude/**"` passaram antes do rebase; números pós-rebase na seção de evidência final.
 - Navegador (painel): os dois temas, botão alterna e grava `cubo-magico:tema`, cubo com cores reais iguais nos dois temas, 360 px sem rolagem horizontal e sem wireframe, sem erros de console.
+- Lighthouse 13.7.0 (acessibilidade, home, build servido localmente, Chrome headless): **100 no tema escuro e 100 no claro** (o claro numa cópia descartável do build com o padrão trocado). Só a home foi medida, não as lições.
+- Verifier (contexto novo, sobre o tip pré-rebase): sem bug que quebre requisito. Achados corrigidos: brilho também no foco de botões, selects e links (RF-10), detector de nomes de cor mais amplo, pares de contraste com `--suave`. Aceitos como estão: cinzas azulados abaixo de croma 0,10 (regra do plano), cap de 30 fps rende ~25 fps em telas de 75 Hz, `cube3d.ts` sem teste automatizado.
 - **Não verificado:** tempo da transição (≤ 400 ms) e fps (≥ 30) — painel oculto, `requestAnimationFrame` quase parado; `prefers-reduced-motion` no navegador (só teste de CSS e de unidade); piscar na carga; Lighthouse; celular real.
 
 ## Próximos passos
