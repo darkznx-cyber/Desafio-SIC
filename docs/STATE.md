@@ -3,7 +3,7 @@
 Atualizado em: 2026-12-04 por: agente (Claude Code)
 
 ## Fase atual
-Fase 3 — Plano. Gate 2 aceito (a2638ef). `plan.md` em elaboração em plan mode, aguardando o Gate 3.
+Fase 4 — Build. Gate 3 aceito (fe1f03f). Incremento em andamento: 0 (walking skeleton).
 
 ## Gates aceitos
 | Gate | Artefato | Data | Quem aceitou | SHA |
@@ -11,6 +11,7 @@ Fase 3 — Plano. Gate 2 aceito (a2638ef). `plan.md` em elaboração em plan mod
 | 0 | intent/0001-cubo-magico-tutorial/intent.md | 2026-12-04 | Enzo Santos (usuário da sessão; PO provisório) | 1757869 |
 | 1 | Fundação do repositório (CLAUDE.md, hooks, REVIEW.md, Makefile, CI) | 2026-12-04 | Enzo Santos (usuário da sessão) | 19ccc63 |
 | 2 | intent/0001-cubo-magico-tutorial/spec.md + docs/decisions/0001-stack-web-estatica.md | 2026-12-04 | Enzo Santos (usuário da sessão; PO provisório) | a2638ef |
+| 3 | intent/0001-cubo-magico-tutorial/plan.md (incrementos 0 e 1), aceito ao sair do plan mode | 2026-12-04 | Enzo Santos (usuário da sessão) | fe1f03f |
 
 ## Papéis
 Briefing inicial: "ninguém acumula função". Ao pedir os nomes, só um foi informado.
@@ -34,6 +35,9 @@ Briefing inicial: "ninguém acumula função". Ao pedir os nomes, só um foi inf
 - 2026-12-04: ritmo → seguir o que o roteiro do modo exercício recomenda (fases encurtadas, 1 branch, 1 PR, sem --com-skill).
 - 2026-12-04: CFOP → a primeira versão inclui Cross, F2L, OLL e PLL (decisão do usuário). Risco de prazo sinalizado no intent.
 - 2026-12-04: remoto → https://github.com/darkznx-cyber/Desafio-SIC (registrado como `origin`; nenhum push feito).
+- 2026-12-04: didática das lições → a própria equipe (Enzo e time) vai revisar (resposta do usuário durante a Fase 4). Fecha a pergunta aberta da spec sobre revisor didático.
+- 2026-12-04: `make` ausente no Windows → Makefile fino sobre scripts npm (decisão do PO no plan mode). Gate 3 aceito ao aprovar o plano.
+- 2026-12-04: TypeScript fixado em 6.0.3, não na 7.x, porque o typescript-eslint 8.74.0 exige TS < 6.1.0.
 - 2026-12-04: jq instalado pelo usuário (winget). Os 2 hooks foram testados com entrada simulada: bloqueiam deploy em produção e edição de `.env`, e deixam passar comandos e arquivos normais.
 
 ## Perguntas pendentes

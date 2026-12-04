@@ -119,4 +119,4 @@ acessibilidade de um cubo 3D; WebGL ausente.
 ## Open questions
 - Papéis: tech lead, code owner e release manager.
 - Data e responsável do teste de usabilidade.
-- Quem revisa a qualidade didática das lições de camadas?
+- ~~Quem revisa a qualidade didática das lições de camadas?~~ Resolvido em 2026-12-04: a própria equipe revisa.

@@ -1,10 +1,11 @@
+# Casca fina: a fonte da verdade dos comandos são os scripts do npm (package.json).
 .PHONY: build test lint run
 
 build:
-	@echo "TODO: implementar no walking skeleton" && exit 1
+	npm run build
 test:
-	@echo "TODO: implementar no walking skeleton" && exit 1
+	npm run test
 lint:
-	@echo "TODO: implementar no walking skeleton" && exit 1
+	npm run lint
 run:
-	@echo "TODO: implementar no walking skeleton" && exit 1
+	npm run dev
