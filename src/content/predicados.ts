@@ -34,6 +34,10 @@ export const ARESTA_FR_DO_MEIO = [23, 12];
 export const ARESTA_FL_DO_MEIO = [21, 41];
 export const CRUZ_DO_TOPO = [1, 3, 4, 5, 7];
 export const FACE_DO_TOPO = faixa(0, 8);
-export const ADESIVOS_DOS_CANTOS_DO_TOPO = [0, 2, 6, 8, 9, 11, 18, 20, 36, 38, 45, 47];
-export const ADESIVOS_DAS_ARESTAS_DO_TOPO = [1, 3, 5, 7, 10, 19, 37, 46];
+/** Adesivos dos lados (não os de cima) dos 4 cantos da última camada. */
+export const ADESIVOS_LATERAIS_DOS_CANTOS_DO_TOPO = [9, 11, 18, 20, 36, 38, 45, 47];
+/** Cantos da última camada no lugar certo E virados certo: os de cima mais os laterais. */
+export const ADESIVOS_DOS_CANTOS_DO_TOPO = [0, 2, 6, 8, ...ADESIVOS_LATERAIS_DOS_CANTOS_DO_TOPO];
+/** Adesivos dos lados (não os de cima) das 4 arestas da última camada. */
+export const ADESIVOS_LATERAIS_DAS_ARESTAS_DO_TOPO = [10, 19, 37, 46];
 export const TUDO = faixa(0, 53);

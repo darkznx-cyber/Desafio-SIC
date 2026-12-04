@@ -10,7 +10,6 @@ export interface OpcoesDaLicao {
   readonly licao: Licao;
   readonly todas: readonly Licao[];
   readonly progresso: Progresso;
-  readonly aoMudarProgresso: () => void;
 }
 
 /** Repassa ao cubo 3D quando ele existir; antes (ou sem WebGL) só guarda o último estado. */
@@ -109,10 +108,9 @@ export function montarLicao(opcoes: OpcoesDaLicao): { elemento: HTMLElement; des
   };
   bConcluir.addEventListener('click', () => {
     progresso.alternar(licao.id);
-    atualizarConcluir();
-    opcoes.aoMudarProgresso();
   });
   atualizarConcluir();
+  const cancelarAssinatura = progresso.assinar(atualizarConcluir);
 
   const indice = todas.findIndex((l) => l.id === licao.id);
   const anterior = todas[indice - 1];
@@ -153,7 +151,7 @@ export function montarLicao(opcoes: OpcoesDaLicao): { elemento: HTMLElement; des
   };
 
   const abrirPasso = (passo: Passo, numero: number): void => {
-    player?.pausar();
+    player?.descartar();
     textoDoPasso.textContent = passo.texto;
     const movs = parse(passo.movimentos);
     player = new Player(palco, passo.preparo, passo.movimentos, {
@@ -222,7 +220,8 @@ export function montarLicao(opcoes: OpcoesDaLicao): { elemento: HTMLElement; des
     elemento,
     destruir: () => {
       destruido = true;
-      player?.pausar();
+      cancelarAssinatura();
+      player?.descartar();
       cubo3d?.destruir();
     },
   };

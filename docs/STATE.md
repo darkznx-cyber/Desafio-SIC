@@ -3,7 +3,7 @@
 Atualizado em: 2026-12-04 por: agente (Claude Code)
 
 ## Fase atual
-Fase 4/5 — Build e testes. Gate 3 aceito (fe1f03f). Incrementos 0 e 1 (1a a 1g) implementados e commitados na branch; falta o verifier em contexto novo, o push (precisa de autorização) e o PR. CA-07 (Lighthouse) e CA-08 (Pages) pendentes.
+Fase 4/5 — Build e testes. Gate 3 aceito (fe1f03f). Incrementos 0 e 1 implementados. O verifier devolveu FAIL; as correções estão feitas e testadas localmente. Falta: nova passada do verifier, push (precisa de autorização) e PR. CA-07 (Lighthouse) e CA-08 (Pages) pendentes. Escopo da v1: motor, 3D e trilha de camadas; CFOP (Cross/F2L, OLL e PLL) fica para incrementos seguintes, com plano próprio.
 
 ## Gates aceitos
 | Gate | Artefato | Data | Quem aceitou | SHA |
@@ -43,7 +43,6 @@ Briefing inicial: "ninguém acumula função". Ao pedir os nomes, só um foi inf
 ## Perguntas pendentes
 - Nomes de tech lead, code owner e release manager (bloqueia a revisão do PR na Fase 6, não a Fase 2).
 - Data e responsável do teste de usabilidade.
-- Aviso de privacidade no app.
 
 ## Ações pendentes do humano
 - Reiniciar o Claude Code/app para o PATH enxergar o jq. Sem o jq no PATH, os hooks **não bloqueiam nada** (falham abertos). Status: pendente.
@@ -54,12 +53,15 @@ Briefing inicial: "ninguém acumula função". Ao pedir os nomes, só um foi inf
 ## Bloqueios
 - Nenhum.
 
-## Evidência (último run local, 2026-12-04)
-- `npm run build`: ok (tsc + vite). `npm run lint`: limpo. `npm run test`: 8 arquivos, 125 testes passando. `npm audit --omit=dev`: 0 vulnerabilidades.
-- Navegador (painel do app): 3D anima, 20 movimentos tocam até o fim, progresso persiste após recarregar, JSON corrompido mostra aviso sem injetar HTML, 360 px sem rolagem horizontal, só requisições a localhost.
-- Não verificado: Lighthouse de acessibilidade, leitor de tela, `prefers-reduced-motion` no navegador (coberto só por teste unitário), celular real, CI no GitHub.
+## Evidência (último run local, 2026-12-04, após as correções do verifier)
+- `npm run build`: `✓ built in 358ms`. `npm run lint`: sem saída. `npm run test`: `Test Files 15 passed (15)`, `Tests 172 passed (172)`.
+- Verifier: FAIL na 1ª passada (lição 6 torcia cantos; corridas no Player; 3D sem reencaixe; progresso entre abas; aviso só na home). Todos reproduzidos por teste e corrigidos. Segunda passada ainda não feita.
+- Navegador (painel do app, servidor do worktree): trocar de exemplo no meio da animação, pausar+tocar e recomeçar no meio do giro deixam texto, lista e cubo consistentes; evento `storage` atualiza lição e home; aviso de progresso ilegível aparece uma vez só em qualquer tela; sem erros no console.
+- Aviso de privacidade implementado (rodapé).
+- Não verificado: Lighthouse, leitor de tela, `prefers-reduced-motion` no navegador, celular real, CI no GitHub, Pages.
 
 ## Próximos passos
-1. Gate 1: humano confirma a fundação.
-2. Fase 2: `spec.md` em plan mode, com RF, critérios de aceite, preocupações e no máximo 1 ADR (a stack).
-3. Fase 3: `plan.md` com dois incrementos (0 = walking skeleton, 1 = funcionalidade).
+1. Nova passada do verifier em contexto novo.
+2. Humano autoriza o push; antes, `git fetch` e rebase sobre `origin/main` (dc8ee1b). PR pelo link (sem `gh`).
+3. Atenção: a branch `feat/0002-tema-futurista` (outra sessão) também mexe em `app.ts`, `lesson-view.ts`, `styles.css` e `privacy.ts`; haverá conflito de merge.
+4. Humano: nomes de tech lead/code owner/release manager, Pages, proteção de branch, data do teste de usabilidade.

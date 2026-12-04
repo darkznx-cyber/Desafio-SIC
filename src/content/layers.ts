@@ -1,7 +1,8 @@
 import { formatMoves, invert, parse } from '../engine/notation';
 import {
-  ADESIVOS_DAS_ARESTAS_DO_TOPO,
   ADESIVOS_DOS_CANTOS_DO_TOPO,
+  ADESIVOS_LATERAIS_DAS_ARESTAS_DO_TOPO,
+  ADESIVOS_LATERAIS_DOS_CANTOS_DO_TOPO,
   ARESTA_DF,
   ARESTA_FL_DO_MEIO,
   ARESTA_FR_DO_MEIO,
@@ -53,7 +54,9 @@ const SEGUNDA_CAMADA_DIREITA = "U R U' R' U' F' U F";
 const SEGUNDA_CAMADA_ESQUERDA = "U' L' U L U F U' F'";
 const CRUZ_AMARELA = "F R U R' U' F'";
 const ORIENTAR_CANTOS = "R U R' U R U2 R'";
-const POSICIONAR_CANTOS = "U R U' L' U R' U' L";
+// Ciclo de 3 cantos que NÃO gira nenhum canto (medido no motor: só 6 adesivos laterais mudam).
+// O clássico "U R U' L' U R' U' L" torce 3 cantos e desfaria a lição 5; por isso não é usado.
+const POSICIONAR_CANTOS = "R' F R' B2 R F' R' B2 R2";
 const POSICIONAR_ARESTAS = "R U' R U R U R U' R' U' R2";
 
 export const LICOES_CAMADAS: readonly Licao[] = [
@@ -172,14 +175,15 @@ export const LICOES_CAMADAS: readonly Licao[] = [
     numero: 6,
     titulo: 'Cantos no lugar certo',
     objetivo:
-      'Troque de lugar os três cantos de cima até as cores do lado combinarem com os centros. A face amarela não muda.',
+      'Troque de lugar os três cantos de cima até as cores do lado combinarem com os centros. A face amarela continua completa.',
     passos: [
       {
-        texto: `Faça o movimento (${POSICIONAR_CANTOS}). Ele troca três cantos de lugar e deixa o resto como está.`,
+        texto: `Procure um canto de cima que já está no lugar certo (as cores do lado combinam com os centros). Segure o cubo com ele na frente, à esquerda, em cima, e faça o movimento (${POSICIONAR_CANTOS}). Ele troca de lugar os outros três cantos e não gira nenhum. Se nenhum canto estiver certo, gire só a camada de cima (U) até algum canto combinar; se mesmo assim nenhum combinar, faça o movimento uma vez e procure de novo.`,
         preparo: inverso(POSICIONAR_CANTOS),
         movimentos: POSICIONAR_CANTOS,
         verifica: resolvidos(ADESIVOS_DOS_CANTOS_DO_TOPO),
-        invariante: resolvidosExceto(ADESIVOS_DOS_CANTOS_DO_TOPO),
+        // Só os adesivos laterais dos cantos podem estar fora do lugar: a face de cima inteira tem de estar certa.
+        invariante: resolvidosExceto(ADESIVOS_LATERAIS_DOS_CANTOS_DO_TOPO),
       },
     ],
     meta: resolvidos(ADESIVOS_DOS_CANTOS_DO_TOPO),
@@ -197,7 +201,8 @@ export const LICOES_CAMADAS: readonly Licao[] = [
         preparo: inverso(POSICIONAR_ARESTAS),
         movimentos: POSICIONAR_ARESTAS,
         verifica: resolvidos(TUDO),
-        invariante: resolvidosExceto(ADESIVOS_DAS_ARESTAS_DO_TOPO),
+        // Só os adesivos laterais das arestas podem estar fora do lugar: a face de cima inteira tem de estar certa.
+        invariante: resolvidosExceto(ADESIVOS_LATERAIS_DAS_ARESTAS_DO_TOPO),
       },
     ],
     meta: resolvidos(TUDO),

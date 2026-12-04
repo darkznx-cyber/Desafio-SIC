@@ -2,7 +2,7 @@ import { LICOES_CAMADAS } from '../content/layers';
 import { el } from './dom';
 import { montarLicao } from './lesson-view';
 import { criarAvisoDePrivacidade } from './privacy';
-import { criarProgresso, obterArmazenamento, type Progresso } from './progress';
+import { CHAVE_DO_PROGRESSO, criarProgresso, obterArmazenamento, type Progresso } from './progress';
 
 const IDS_CAMADAS = LICOES_CAMADAS.map((l) => l.id);
 
@@ -37,7 +37,6 @@ function telaInicial(progresso: Progresso, rerenderizar: () => void): HTMLElemen
     { class: 'inicio' },
     el('h1', { tabindex: '-1', id: 'titulo-da-pagina' }, 'Aprenda a resolver o cubo mágico'),
     el('p', { class: 'objetivo' }, 'Um passo de cada vez, com um cubo 3D que mostra cada movimento. Para qualquer idade.'),
-    progresso.aviso ? el('p', { class: 'aviso', role: 'status' }, progresso.aviso) : null,
     el(
       'section',
       { class: 'trilha', 'aria-labelledby': 'trilha-camadas' },
@@ -62,15 +61,24 @@ function telaInicial(progresso: Progresso, rerenderizar: () => void): HTMLElemen
   );
 }
 
-export function iniciarApp(raiz: HTMLElement): void {
+/** Devolve a função que desliga os ouvintes (usada nos testes). */
+export function iniciarApp(raiz: HTMLElement): () => void {
   const progresso = criarProgresso(obterArmazenamento(), IDS_CAMADAS);
   const principal = el('main', { id: 'conteudo' });
+  const avisos = el('div', { class: 'avisos' });
   let atual: { destruir: () => void } | null = null;
   let primeiraRota = true;
+  let naTelaInicial = false;
+
+  // O aviso vale para qualquer tela; só existe no DOM quando há o que avisar.
+  const desenharAviso = (): void => {
+    avisos.replaceChildren(...(progresso.aviso ? [el('p', { class: 'aviso', role: 'status' }, progresso.aviso)] : []));
+  };
 
   const rota = (): void => {
     atual?.destruir();
     atual = null;
+    naTelaInicial = false;
     const combinacao = /^#\/camadas\/(\d+)$/.exec(window.location.hash);
     const licao = combinacao ? LICOES_CAMADAS.find((l) => l.numero === Number(combinacao[1])) : undefined;
 
@@ -79,17 +87,30 @@ export function iniciarApp(raiz: HTMLElement): void {
         licao,
         todas: LICOES_CAMADAS,
         progresso,
-        aoMudarProgresso: () => undefined,
       });
       principal.replaceChildren(vista.elemento);
       atual = vista;
       document.title = `Lição ${licao.numero}: ${licao.titulo} — Cubo Mágico`;
     } else {
+      naTelaInicial = true;
       principal.replaceChildren(telaInicial(progresso, rota));
       document.title = 'Cubo Mágico — aprenda a resolver';
     }
     if (!primeiraRota) document.getElementById('titulo-da-pagina')?.focus();
     primeiraRota = false;
+    desenharAviso();
+  };
+
+  // Mudança vinda de outra aba: a tela inicial é redesenhada; a lição se atualiza sozinha.
+  const aoMudarProgresso = (): void => {
+    desenharAviso();
+    if (naTelaInicial) {
+      principal.replaceChildren(telaInicial(progresso, rota));
+    }
+  };
+  const cancelarAssinatura = progresso.assinar(aoMudarProgresso);
+  const aoArmazenar = (e: StorageEvent): void => {
+    if (e.key === null || e.key === CHAVE_DO_PROGRESSO) progresso.recarregar();
   };
 
   const pular = el('a', { href: '#conteudo', class: 'pular' }, 'Ir para o conteúdo');
@@ -104,7 +125,14 @@ export function iniciarApp(raiz: HTMLElement): void {
     el('a', { href: '#/', class: 'marca' }, 'Cubo Mágico'),
   );
   const rodape = el('footer', {}, criarAvisoDePrivacidade());
-  raiz.replaceChildren(pular, cabecalho, principal, rodape);
+  raiz.replaceChildren(pular, cabecalho, avisos, principal, rodape);
   window.addEventListener('hashchange', rota);
+  window.addEventListener('storage', aoArmazenar);
   rota();
+  return () => {
+    window.removeEventListener('hashchange', rota);
+    window.removeEventListener('storage', aoArmazenar);
+    cancelarAssinatura();
+    atual?.destruir();
+  };
 }

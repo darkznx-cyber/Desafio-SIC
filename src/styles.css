@@ -4,6 +4,7 @@
   --fundo: #fbfbfd;
   --superficie: #ffffff;
   --borda: #c9cad3;
+  --borda-forte: #767885; /* contraste 4,5:1: bordas de controles (WCAG 1.4.11) */
   --destaque: #0a54d6; /* contraste 6,6:1 sobre branco */
   --destaque-texto: #ffffff;
   --suave: #eef2fc;
@@ -50,7 +51,7 @@ button, .botao-link, select {
 }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
 button.principal, .botao-link { background: var(--destaque); color: var(--destaque-texto); }
-button.secundario { border-color: var(--borda); color: var(--texto); }
+button.secundario, select { border-color: var(--borda-forte); color: var(--texto); }
 button[aria-pressed='true'] { background: var(--suave); }
 button.concluir[aria-pressed='true'] { background: #e3f6e8; border-color: #146c2e; color: #0f4d21; }
 .botao-link { margin: 0.5rem 0; }
@@ -74,7 +75,7 @@ button.concluir[aria-pressed='true'] { background: #e3f6e8; border-color: #146c2
 .movimentos { display: flex; flex-wrap: wrap; gap: 0.35rem; list-style: none; margin: 0; padding: 0; }
 .movimentos li {
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 1.15rem;
-  padding: 0.2rem 0.55rem; border: 2px solid var(--borda); border-radius: 6px; background: var(--superficie);
+  padding: 0.2rem 0.55rem; border: 2px solid var(--borda-forte); border-radius: 6px; background: var(--superficie);
 }
 .movimentos li.feito { background: var(--suave); color: #3b4a6b; }
 .movimentos li.proximo { border-color: var(--destaque); font-weight: 700; }

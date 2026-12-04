@@ -4,6 +4,7 @@ import type { Cube, Cubie } from '../engine/cube';
 import type { Move } from '../engine/notation';
 import { dadosDoMovimento, easeInOut, indicesDaCamada } from './animacao';
 import type { Renderizador } from './player';
+import { aplicarTransform, transformsDoEstado } from './transform3d';
 
 type Tres = typeof THREE;
 
@@ -33,6 +34,8 @@ export class Cubo3D implements Renderizador {
   private readonly observador: ResizeObserver;
   private readonly sinal = new AbortController();
   private estado: Cube | null = null;
+  /** Encerra o giro em andamento (se houver) devolvendo os cubies à cena. */
+  private cancelarGiro: (() => void) | null = null;
   private guinada = -0.6;
   private inclinacao = 0.5;
   private destruido = false;
@@ -118,18 +121,10 @@ export class Cubo3D implements Renderizador {
 
   setEstado(cube: Cube): void {
     if (this.destruido) return;
+    // Um giro em andamento deixa cubies presos ao pivô; encerra antes de reposicionar.
+    this.cancelarGiro?.();
     this.estado = cube;
-    cube.cubies.forEach((c, i) => {
-      const grupo = this.cubies[i]!;
-      const m = new this.T.Matrix4().set(
-        c.rot[0], c.rot[1], c.rot[2], 0,
-        c.rot[3], c.rot[4], c.rot[5], 0,
-        c.rot[6], c.rot[7], c.rot[8], 0,
-        0, 0, 0, 1,
-      );
-      grupo.position.set(c.pos[0], c.pos[1], c.pos[2]);
-      grupo.quaternion.setFromRotationMatrix(m);
-    });
+    transformsDoEstado(cube).forEach((t, i) => aplicarTransform(this.T, this.cubies[i]!, t));
     this.desenhar();
   }
 
@@ -140,10 +135,24 @@ export class Cubo3D implements Renderizador {
     const pivo = new this.T.Group();
     this.raiz.add(pivo);
     camada.forEach((g) => pivo.attach(g));
+
+    let encerrado = false;
+    const encerrar = (): void => {
+      if (encerrado) return;
+      encerrado = true;
+      camada.forEach((g) => this.raiz.attach(g));
+      this.raiz.remove(pivo);
+      this.cancelarGiro = null;
+    };
+
     await new Promise<void>((resolver) => {
+      this.cancelarGiro = () => {
+        encerrar();
+        resolver();
+      };
       const inicio = performance.now();
       const passo = (agora: number): void => {
-        if (this.destruido) return resolver();
+        if (encerrado || this.destruido) return resolver();
         const t = Math.min(1, (agora - inicio) / ms);
         pivo.rotation[NOMES_DE_EIXO[eixo]] = angulo * easeInOut(t);
         this.desenhar();
@@ -152,8 +161,7 @@ export class Cubo3D implements Renderizador {
       };
       requestAnimationFrame(passo);
     });
-    camada.forEach((g) => this.raiz.attach(g));
-    this.raiz.remove(pivo);
+    encerrar();
   }
 
   private aplicarVisao(): void {
@@ -227,6 +235,7 @@ export class Cubo3D implements Renderizador {
     this.sinal.abort();
     this.observador.disconnect();
     this.descartaveis.forEach((d) => d.dispose());
+    this.renderizador.forceContextLoss();
     this.renderizador.dispose();
     this.renderizador.domElement.remove();
   }

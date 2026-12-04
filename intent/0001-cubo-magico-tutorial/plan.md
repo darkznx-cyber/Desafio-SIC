@@ -6,7 +6,7 @@ Branch única do ciclo: `feat/0001-cubo-magico-tutorial` (já existe, 5 commits 
 
 ## Convenções técnicas (decididas aqui, usadas pelos testes)
 - Eixos: U=+y, D=-y, R=+x, L=-x, F=+z, B=-z. Giro sem apóstrofo = sentido horário olhando para a face.
-- Cores: U branco, D amarelo, F verde, B azul, R vermelho, L laranja.
+- Cores (ajustado na implementação): base branca (D), topo amarelo (U), F verde, B azul, R laranja, L vermelho.
 - **Modelo único de estado = 27 cubies** com posição inteira (x,y,z ∈ {-1,0,1}) e matriz de rotação 3x3 inteira.
   Um movimento gira em 90° os cubies da camada. O mesmo modelo alimenta o motor, os testes e o Three.js
   (a posição e a rotação de cada mesh vêm direto do estado), o que elimina a classe de bugs "3D diferente do motor".
@@ -21,7 +21,7 @@ Novos:
 - `src/main.ts`, `src/styles.css`
 - `src/engine/{notation,cube}.ts` + `src/engine/*.test.ts`
 - `src/content/layers.ts` + `src/content/layers.test.ts`
-- `src/ui/{app,lesson-view,controls,cube3d,progress,privacy}.ts` + testes de `progress` e do planejador de animação
+- `src/ui/{app,lesson-view,player,cube3d,transform3d,animacao,descricao,progress,privacy}.ts` (os controles ficam em `lesson-view.ts`, sem `controls.ts`) + testes de progresso (inclusive entre abas), do Player (concorrência), do planejador de animação e de `transform3d`
 - `tests/no-external-urls.test.ts`
 - `.github/workflows/pages.yml`, `docs/ops/rollback.md`
 Alterados:
@@ -45,7 +45,7 @@ Alterados:
   Algoritmos candidatos (o **teste decide**; se um falhar, troco por alternativa conhecida e registro no PR):
   cruz da 1ª camada (intuitivo: demonstrar inserção de uma aresta); cantos da 1ª camada `R U R' U'` (repetido; **mudou** do candidato `R' D' R D`: esse gira o canto dentro do encaixe, e o caso real é o canto no topo, em cima do encaixe; ver nota abaixo);
   2ª camada `U R U' R' U' F' U F` e `U' L' U L U F U' F'`; cruz da última camada `F R U R' U' F'`;
-  orientar cantos `R U R' U R U2 R'`; posicionar cantos `U R U' L' U R' U' L`; posicionar arestas `R U' R U R U R U' R' U' R2`.
+  orientar cantos `R U R' U R U2 R'`; posicionar cantos `R' F R' B2 R F' R' B2 R2` (3-ciclo de cantos; trocado após o verifier achar que o candidato original torcia cantos); posicionar arestas `R U' R U R U R U' R' U' R2`.
   Teste por lição: parte do estado de `preparo`, afirma `!metaAtingida(antes)` e `metaAtingida(depois)` e que o que já estava pronto continua pronto. (CA-03)
 - **1c Cubo 3D.** `cube3d.ts`: 27 cubies com adesivos coloridos, câmera orbitável, animação de giro de camada (pivô temporário, 90°, `requestAnimationFrame`), no fim "encaixa" posição/rotação dos meshes nas do estado do motor.
   Three.js carregado com `import()` dinâmico (carga inicial leve). Sem WebGL: mostra só o texto e a notação. Função pura `transformsDoEstado(estado)` testada contra o motor após cada algoritmo das lições. (CA-02)
@@ -92,3 +92,11 @@ CFOP (lições e casos OLL/PLL) e F2L (incrementos 2 e 3); teste de usabilidade 
 
 ## Ações do humano neste ciclo
 Autorizar o push da branch; criar o PR pelo link (o `gh` não está instalado); code owner revisar e fazer o merge; ativar o Pages (Settings → Pages → Source: GitHub Actions) e a proteção de `main`.
+
+
+## Atualização pós-verifier (2026-12-04)
+O verifier devolveu FAIL (cantos da lição 6 torcidos, corridas no Player, cubo 3D sem reencaixe ao trocar de exemplo, progresso sobrescrito entre abas, aviso de progresso ilegível só na home). Correções, cada uma com teste que falhava antes (commit 7df3e93):
+- `layers.cadeia.test.ts` (lições 4–7 encadeadas) e `layers.completude.test.ts` (BFS prova que os algoritmos alcançam os 7.776 casos da última camada).
+- `src/ui/transform3d.ts`: matemática do Three.js testada contra o motor sem WebGL.
+- `tests/urls.ts`: detectores testados (URLs externas, fetch/innerHTML etc.).
+- `Player` com token de geração e `descartar()`; `progress` com `recarregar()`/`assinar()` e evento `storage`.

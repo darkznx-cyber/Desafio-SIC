@@ -2,6 +2,9 @@
  * Progresso do usuário, guardado só no navegador (localStorage). Nada sai do aparelho.
  * O que existe lá dentro é tratado como não confiável: formato validado, ids desconhecidos
  * descartados, e qualquer falha vira um aviso, nunca uma tela quebrada (RF-06).
+ *
+ * Várias abas: antes de cada gravação o estado é relido do armazenamento, então marcar uma
+ * lição numa aba não apaga o que outra aba marcou; o evento "storage" aciona `recarregar()`.
  */
 export const CHAVE_DO_PROGRESSO = 'cubo-magico:progresso';
 const VERSAO = 1;
@@ -12,6 +15,10 @@ export interface Progresso {
   estaConcluida(id: string): boolean;
   alternar(id: string): void;
   apagar(): void;
+  /** Relê o armazenamento (use quando outra aba mudou o progresso). */
+  recarregar(): void;
+  /** Avisa sempre que o progresso, ou o aviso, mudar. Devolve a função que cancela a assinatura. */
+  assinar(ouvinte: () => void): () => void;
   /** Quantas das `ids` estão concluídas, de 0 a 100. */
   porcentagem(ids: readonly string[]): number;
   quantas(ids: readonly string[]): number;
@@ -50,20 +57,30 @@ function lerConcluidas(texto: string | null, idsConhecidos: ReadonlySet<string>)
 
 export function criarProgresso(armazenamento: Armazenamento | null, idsConhecidos: readonly string[]): Progresso {
   const conhecidos = new Set(idsConhecidos);
+  const ouvintes = new Set<() => void>();
   let concluidas = new Set<string>();
   let salva = armazenamento !== null;
   let aviso: string | null = armazenamento === null ? AVISO_SEM_ARMAZENAMENTO : null;
 
-  if (armazenamento) {
+  const notificar = (): void => ouvintes.forEach((ouvinte) => ouvinte());
+
+  /** Lê do armazenamento para a memória. Dado ilegível vira "vazio" + aviso. */
+  const sincronizar = (): void => {
+    if (!armazenamento || !salva) return;
     try {
       const lido = lerConcluidas(armazenamento.getItem(CHAVE_DO_PROGRESSO), conhecidos);
-      if (lido === 'ilegivel') aviso = AVISO_ILEGIVEL;
-      else concluidas = lido;
+      if (lido === 'ilegivel') {
+        concluidas = new Set();
+        aviso = AVISO_ILEGIVEL;
+      } else {
+        concluidas = lido;
+        if (aviso === AVISO_ILEGIVEL) aviso = null; // outra aba consertou o dado
+      }
     } catch {
       salva = false;
       aviso = AVISO_SEM_ARMAZENAMENTO;
     }
-  }
+  };
 
   const gravar = (): void => {
     if (!armazenamento || !salva) return;
@@ -75,23 +92,37 @@ export function criarProgresso(armazenamento: Armazenamento | null, idsConhecido
     }
   };
 
+  sincronizar();
+
   const progresso: Progresso = {
     estaConcluida: (id) => concluidas.has(id),
     alternar(id) {
       if (!conhecidos.has(id)) return;
+      sincronizar();
       if (concluidas.has(id)) concluidas.delete(id);
       else concluidas.add(id);
       gravar();
+      notificar();
     },
     apagar() {
       concluidas = new Set();
-      if (!armazenamento) return;
-      try {
-        armazenamento.removeItem(CHAVE_DO_PROGRESSO);
-      } catch {
-        salva = false;
-        aviso = AVISO_SEM_ARMAZENAMENTO;
+      if (armazenamento) {
+        try {
+          armazenamento.removeItem(CHAVE_DO_PROGRESSO);
+        } catch {
+          salva = false;
+          aviso = AVISO_SEM_ARMAZENAMENTO;
+        }
       }
+      notificar();
+    },
+    recarregar() {
+      sincronizar();
+      notificar();
+    },
+    assinar(ouvinte) {
+      ouvintes.add(ouvinte);
+      return () => void ouvintes.delete(ouvinte);
     },
     quantas: (ids) => ids.filter((id) => concluidas.has(id)).length,
     porcentagem(ids) {
