@@ -101,6 +101,13 @@ describe('propriedades do grupo do cubo', () => {
     },
   );
 
+  it('o estado nunca carrega zero negativo (-0) em posições nem rotações', () => {
+    const cubo = applyNotation(createSolved(), embaralhamento(7, 60));
+    for (const c of cubo.cubies) {
+      for (const n of [...c.pos, ...c.rot]) expect(Object.is(n, -0)).toBe(false);
+    }
+  });
+
   it('não altera o cubo original (imutabilidade)', () => {
     const original = createSolved();
     applyNotation(original, 'R U F');

@@ -34,11 +34,12 @@ function transpor(m: Mat3): Mat3 {
   return [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]];
 }
 
+// O "+ 0" troca -0 por +0 (em JS, -0 + 0 === +0), para o estado nunca carregar zero negativo.
 function multiplicar(a: Mat3, b: Mat3): Mat3 {
   const r: number[] = [];
   for (let i = 0; i < 3; i++) {
     for (let j = 0; j < 3; j++) {
-      r.push(a[i * 3]! * b[j]! + a[i * 3 + 1]! * b[3 + j]! + a[i * 3 + 2]! * b[6 + j]!);
+      r.push(a[i * 3]! * b[j]! + a[i * 3 + 1]! * b[3 + j]! + a[i * 3 + 2]! * b[6 + j]! + 0);
     }
   }
   return r as unknown as Mat3;
@@ -46,9 +47,9 @@ function multiplicar(a: Mat3, b: Mat3): Mat3 {
 
 function aplicar(m: Mat3, v: Vec3): Vec3 {
   return [
-    m[0] * v[0] + m[1] * v[1] + m[2] * v[2],
-    m[3] * v[0] + m[4] * v[1] + m[5] * v[2],
-    m[6] * v[0] + m[7] * v[1] + m[8] * v[2],
+    m[0] * v[0] + m[1] * v[1] + m[2] * v[2] + 0,
+    m[3] * v[0] + m[4] * v[1] + m[5] * v[2] + 0,
+    m[6] * v[0] + m[7] * v[1] + m[8] * v[2] + 0,
   ];
 }
 
