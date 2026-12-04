@@ -43,7 +43,7 @@ Alterados:
   embaralhamento fixo não é resolvido e a sequência inversa resolve. (CA-01)
 - **1b Conteúdo das camadas.** 7 lições em arquivo de dados (`id`, `titulo`, `objetivo`, `passos[{texto, preparo, movimentos}]`, `metaAtingida(estado)`).
   Algoritmos candidatos (o **teste decide**; se um falhar, troco por alternativa conhecida e registro no PR):
-  cruz da 1ª camada (intuitivo: demonstrar inserção de uma aresta); cantos da 1ª camada `R' D' R D` (repetido);
+  cruz da 1ª camada (intuitivo: demonstrar inserção de uma aresta); cantos da 1ª camada `R U R' U'` (repetido; **mudou** do candidato `R' D' R D`: esse gira o canto dentro do encaixe, e o caso real é o canto no topo, em cima do encaixe; ver nota abaixo);
   2ª camada `U R U' R' U' F' U F` e `U' L' U L U F U' F'`; cruz da última camada `F R U R' U' F'`;
   orientar cantos `R U R' U R U2 R'`; posicionar cantos `U R U' L' U R' U' L`; posicionar arestas `R U' R U R U R U' R' U' R2`.
   Teste por lição: parte do estado de `preparo`, afirma `!metaAtingida(antes)` e `metaAtingida(depois)` e que o que já estava pronto continua pronto. (CA-03)
@@ -53,6 +53,8 @@ Alterados:
 - **1e Interface.** Home com duas trilhas (CFOP aparece como "em breve", sem lições); tela de lição com texto curto (pt-BR), notação, texto `aria-live` descrevendo o movimento atual; progresso em `localStorage` (`{versao, concluidas}` validado, falha ⇒ aviso e segue sem salvar), porcentagem por trilha, "apagar meu progresso"; aviso de privacidade; foco visível, contraste AA, layout de 360 px. Tudo renderizado com `textContent`. (CA-05, CA-07)
 - **1f Verificações transversais.** `tests/no-external-urls.test.ts` (falha se `dist/` tiver URL externa carregável). (CA-06)
 - **1g Publicação.** `.github/workflows/pages.yml` (build + deploy no push em `main`), `docs/ops/rollback.md`, `CLAUDE.md` e `STATE.md` atualizados. (CA-08 só depois que o humano ativar o Pages.)
+
+**Nota de execução (1b, 2026-12-04):** os casos da lição 2 (canto no topo com a cruz pronta, nas 3 orientações) foram achados por busca em força bruta e o teste prova que o canto só encaixa com 1, 3 e 5 repetições. Os demais algoritmos candidatos passaram no teste sem troca.
 
 ## Risks
 - **Mais arriscado: sinal da rotação + sincronia motor/3D (1a, 1c).** Mitigação: fatos conhecidos como teste (coluna do `R`, ordem 6 do `R U R' U'`) e o 3D ler o transform direto do estado.
