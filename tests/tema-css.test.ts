@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { CLASSE_DE_TRANSICAO, MS_DA_TRANSICAO } from '../src/ui/tema';
 import { PALETA, contraste, violacaoDaPaleta } from './ajudantes/cor';
 
 /**
@@ -27,6 +28,7 @@ const TOKENS = tokensPorTema();
 const TOKENS_OBRIGATORIOS = [
   'texto', 'fundo', 'superficie', 'texto-suave', 'borda', 'borda-controle', 'acento', 'texto-no-acento',
   'suave', 'foco', 'cena-centro', 'cena-borda', 'cena-brilho', 'aviso-fundo', 'aviso-borda', 'aviso-texto',
+  'brilho', 'grade', 'fio',
 ];
 
 /** [texto, fundo, mínimo]: 4,5 para texto e 3 para borda de controle e anel de foco (RF-07). */
@@ -141,5 +143,98 @@ describe('nenhuma cor literal fora dos blocos de tema (CA-01, RF-01)', () => {
 
   it('o anel de foco usa o token de foco', () => {
     expect(foraDosBlocos).toMatch(/:focus-visible\s*\{[^}]*var\(--foco\)/);
+  });
+});
+
+/** Corpo do primeiro bloco `@media <consulta> { ... }` (as chaves de dentro são balanceadas). */
+function blocoDeMedia(consulta: string): string {
+  const inicio = CSS.indexOf(`@media ${consulta}`);
+  if (inicio < 0) return '';
+  let i = CSS.indexOf('{', inicio);
+  const comeco = i + 1;
+  let nivel = 0;
+  for (; i < CSS.length; i++) {
+    if (CSS[i] === '{') nivel++;
+    else if (CSS[i] === '}' && --nivel === 0) return CSS.slice(comeco, i);
+  }
+  return '';
+}
+
+const paraMs = (valor: string): number => (valor.endsWith('ms') ? parseFloat(valor) : parseFloat(valor) * 1000);
+
+/** Corpo da regra `seletor { ... }` (a primeira que casa exatamente o seletor). */
+function regra(seletor: string): string {
+  const escapado = seletor.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?:^|\\})\\s*${escapado}\\s*\\{([^}]*)\\}`).exec(CSS)?.[1] ?? '';
+}
+
+describe('transição de tema (CA-06, RF-08)', () => {
+  it('a duração fica em um token e não passa de 400 ms', () => {
+    const valor = /--duracao-tema\s*:\s*([\d.]+m?s)\s*;/.exec(CSS)?.[1];
+    expect(valor).toBeDefined();
+    expect(paraMs(valor!)).toBeLessThanOrEqual(400);
+    expect(MS_DA_TRANSICAO).toBeGreaterThanOrEqual(paraMs(valor!));
+    expect(MS_DA_TRANSICAO).toBeLessThanOrEqual(400);
+  });
+
+  it('a transição só existe sob a classe de troca e só sem pedido de movimento reduzido', () => {
+    const bloco = blocoDeMedia('(prefers-reduced-motion: no-preference)');
+    expect(bloco).toContain(`.${CLASSE_DE_TRANSICAO}`);
+    expect(bloco).toMatch(/transition:[^;]*var\(--duracao-tema\)/);
+    expect(CSS.replace(bloco, '')).not.toContain(CLASSE_DE_TRANSICAO);
+  });
+});
+
+describe('movimento reduzido (CA-06, RF-12)', () => {
+  it('zera animação e transição em tudo, inclusive em ::before e ::after', () => {
+    const bloco = blocoDeMedia('(prefers-reduced-motion: reduce)');
+    expect(bloco).toMatch(/\*\s*,\s*\*::before\s*,\s*\*::after/);
+    expect(bloco).toMatch(/animation:\s*none\s*!important/);
+    expect(bloco).toMatch(/transition:\s*none\s*!important/);
+  });
+});
+
+describe('fundo ambiente (CA-07, RF-09)', () => {
+  it('é fixo, atrás do conteúdo e não intercepta toque nem mouse', () => {
+    const corpo = regra('.fundo-ambiente');
+    expect(corpo).toMatch(/position:\s*fixed/);
+    expect(corpo).toMatch(/z-index:\s*-1/);
+    expect(corpo).toMatch(/pointer-events:\s*none/);
+    expect(corpo).toMatch(/overflow:\s*hidden/);
+  });
+
+  it('a grade se move por transform (compositor), não por background-position', () => {
+    expect(CSS).toMatch(/@keyframes\s+deriva-grade\s*\{[^@]*?transform:/);
+    expect(CSS).not.toMatch(/@keyframes[^{]*\{[^@]*?background-position/);
+  });
+
+  it('o wireframe dá a volta completa em 60 s ou mais', () => {
+    const duracao = /animation:\s*girar-cubo\s+([\d.]+m?s)/.exec(regra('.cubo-fio'))?.[1];
+    expect(duracao).toBeDefined();
+    expect(paraMs(duracao!)).toBeGreaterThanOrEqual(60_000);
+  });
+
+  it('em tela estreita (até 40rem) o wireframe some e fica só a grade', () => {
+    expect(blocoDeMedia('(max-width: 40rem)')).toMatch(/\.cubo-fio\s*\{[^}]*display:\s*none/);
+  });
+
+  it('não aparece na impressão', () => {
+    expect(blocoDeMedia('print')).toMatch(/\.fundo-ambiente\s*\{[^}]*display:\s*none/);
+  });
+});
+
+describe('micro-interações (RF-10)', () => {
+  it('brilho de borda ao passar o mouse e ao focar, com token, sem tirar o anel de foco', () => {
+    expect(CSS).toMatch(/\.trilha:hover[^{]*\{[^}]*var\(--brilho\)/);
+    expect(CSS).toMatch(/\.trilha:focus-within[^{]*\{[^}]*var\(--brilho\)/);
+    expect(CSS).toMatch(/button:hover[^{]*\{[^}]*var\(--brilho\)/);
+    expect(CSS).not.toMatch(/:focus-visible\s*\{[^}]*outline:\s*none/);
+  });
+
+  it('a entrada do conteúdo dura no máximo 250 ms', () => {
+    const duracao = /main\s*>\s*\*\s*\{[^}]*animation:\s*entrar\s+([\d.]+m?s)/.exec(CSS)?.[1];
+    expect(duracao).toBeDefined();
+    expect(paraMs(duracao!)).toBeLessThanOrEqual(250);
+    expect(CSS).toMatch(/@keyframes\s+entrar/);
   });
 });

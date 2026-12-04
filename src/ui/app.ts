@@ -139,7 +139,13 @@ export function iniciarApp(raiz: HTMLElement): () => void {
     botaoDeTema,
   );
   const rodape = el('footer', {}, criarAvisoDePrivacidade());
-  raiz.replaceChildren(pular, cabecalho, avisos, principal, rodape);
+  // Decorativo: grade e cubo de arame ao fundo, só em CSS. Fora da ordem de leitura e do foco.
+  const fundo = el(
+    'div',
+    { class: 'fundo-ambiente', 'aria-hidden': 'true' },
+    el('div', { class: 'cubo-fio' }, ...Array.from({ length: 6 }, () => el('span'))),
+  );
+  raiz.replaceChildren(pular, fundo, cabecalho, avisos, principal, rodape);
   window.addEventListener('hashchange', rota);
   window.addEventListener('storage', aoArmazenar);
   rota();

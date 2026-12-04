@@ -104,6 +104,20 @@ describe('botão de tema no cabeçalho (CA-04)', () => {
   });
 });
 
+describe('fundo ambiente (CA-07, RF-09)', () => {
+  it('é decorativo (aria-hidden), tem o cubo de arame com 6 faces e vem fora da ordem de leitura', () => {
+    const raiz = document.createElement('div');
+    document.body.append(raiz);
+    iniciarApp(raiz);
+    const fundo = raiz.querySelector('.fundo-ambiente');
+    expect(fundo).not.toBeNull();
+    expect(fundo!.getAttribute('aria-hidden')).toBe('true');
+    expect(fundo!.querySelectorAll('.cubo-fio > span')).toHaveLength(6);
+    expect(fundo!.textContent).toBe('');
+    expect(fundo!.querySelector('a, button, input, [tabindex]')).toBeNull();
+  });
+});
+
 describe('estados não dependem só de cor (CA-09, RF-14)', () => {
   it('lição concluída leva ✓ e a palavra "concluída", não só uma cor', () => {
     localStorage.setItem(CHAVE_DO_PROGRESSO, JSON.stringify({ versao: 1, concluidas: [LICOES_CAMADAS[0]!.id] }));

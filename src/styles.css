@@ -25,6 +25,9 @@
   --cena-centro: #272c3f;
   --cena-borda: #0c0e14;
   --cena-brilho: #c084fc;
+  --brilho: #c084fc59;
+  --grade: #c084fc12;
+  --fio: #c084fc40;
 }
 
 :root[data-tema='claro'] {
@@ -45,6 +48,9 @@
   --cena-centro: #eef0f8;
   --cena-borda: #cbd0e2;
   --cena-brilho: #7e22ce;
+  --brilho: #7e22ce40;
+  --grade: #7e22ce14;
+  --fio: #7e22ce33;
 }
 
 :root {
@@ -53,6 +59,7 @@
   color: var(--texto);
   background: var(--fundo);
   accent-color: var(--acento);
+  --duracao-tema: 300ms;
 }
 
 * { box-sizing: border-box; }
@@ -141,6 +148,75 @@ footer { max-width: 64rem; margin: 0 auto; padding: 0 1rem 2rem; }
   h1 { font-size: 2rem; }
 }
 
+/* ---- Animação discreta (intent 0002). Tudo abaixo some com prefers-reduced-motion. ---- */
+
+/* Fundo ambiente: grade fina que deriva devagar e um cubo de arame translúcido, atrás do conteúdo. */
+.fundo-ambiente {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+}
+.fundo-ambiente::before {
+  content: ''; position: absolute; inset: -48px;
+  background-image: linear-gradient(var(--grade) 1px, transparent 1px), linear-gradient(90deg, var(--grade) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 30%, var(--texto) 0%, transparent 75%);
+  mask-image: radial-gradient(ellipse at 50% 30%, var(--texto) 0%, transparent 75%);
+  animation: deriva-grade 60s linear infinite;
+}
+@keyframes deriva-grade {
+  to { transform: translate(48px, 48px); }
+}
+.cubo-fio {
+  position: absolute; right: 7vw; bottom: 9vh; width: 160px; height: 160px;
+  transform-style: preserve-3d; transform: perspective(900px) rotateX(-24deg) rotateY(30deg);
+  animation: girar-cubo 90s linear infinite;
+}
+.cubo-fio span { position: absolute; inset: 0; border: 1px solid var(--fio); }
+.cubo-fio span:nth-child(1) { transform: translateZ(80px); }
+.cubo-fio span:nth-child(2) { transform: rotateY(90deg) translateZ(80px); }
+.cubo-fio span:nth-child(3) { transform: rotateY(180deg) translateZ(80px); }
+.cubo-fio span:nth-child(4) { transform: rotateY(-90deg) translateZ(80px); }
+.cubo-fio span:nth-child(5) { transform: rotateX(90deg) translateZ(80px); }
+.cubo-fio span:nth-child(6) { transform: rotateX(-90deg) translateZ(80px); }
+@keyframes girar-cubo {
+  from { transform: perspective(900px) rotateX(-24deg) rotateY(0deg); }
+  to { transform: perspective(900px) rotateX(-24deg) rotateY(360deg); }
+}
+
+/* Micro-interações: brilho fino de borda ao passar o mouse e ao focar; o anel de foco continua. */
+.trilha, button, .botao-link, select { transition: box-shadow 200ms ease, border-color 200ms ease, background-color 200ms ease; }
+.trilha:hover,
+.trilha:focus-within { border-color: var(--acento); box-shadow: 0 0 0 1px var(--brilho), 0 0 20px var(--brilho); }
+button:hover:not(:disabled),
+.botao-link:hover,
+select:hover { box-shadow: 0 0 0 1px var(--brilho), 0 0 14px var(--brilho); }
+
+/* Entrada suave do conteúdo ao trocar de tela. */
+main > * { animation: entrar 220ms ease-out backwards; }
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+/* Troca de tema: só enquanto a classe existe (o script a põe na hora do clique, nunca no carregamento). */
+@media (prefers-reduced-motion: no-preference) {
+  :root.tema-em-transicao,
+  :root.tema-em-transicao *,
+  :root.tema-em-transicao *::before,
+  :root.tema-em-transicao *::after {
+    transition: background-color var(--duracao-tema) ease, color var(--duracao-tema) ease,
+      border-color var(--duracao-tema) ease, box-shadow var(--duracao-tema) ease !important;
+  }
+}
+
+@media (max-width: 40rem) {
+  .cubo-fio { display: none; }
+}
+
+@media print {
+  .fundo-ambiente { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  *,
+  *::before,
+  *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
