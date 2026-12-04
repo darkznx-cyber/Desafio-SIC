@@ -1,8 +1,8 @@
 # ADR 0001: Stack — site estático com Vite, TypeScript e Three.js
 
-- Status: proposta
+- Status: aceita (decisão do PO em 2026-12-04; ratificada no Gate 2)
 - Data: 2026-12-04
-- Decidido por: PO (Enzo Santos, provisório); aguarda aceite no Gate 2
+- Decidido por: PO (Enzo Santos, provisório); aprovou a stack em 2026-12-04
 
 ## Contexto
 O app é um tutorial do cubo 3x3 com cubo 3D animado, para qualquer idade, sem backend e sem

@@ -32,7 +32,7 @@ sem dado pessoal, sem rede externa em runtime.
   `textContent`, nunca `innerHTML`). Dependências com versão fixada e `npm audit` no CI.
 - Privacidade e dados: nenhum dado pessoal coletado. Único dado guardado: ids de lições
   concluídas (não é dado pessoal). Sem cookies de rastreio e sem logs de usuário.
-- Desempenho e disponibilidade: **metas a confirmar pelo PO** (ver preocupação 4). Proposta:
+- Desempenho e disponibilidade (metas confirmadas pelo PO):
   carregamento inicial sem o 3D abaixo de 3 s em 4G; animação a 30 fps ou mais em celular
   médio. Disponibilidade é a do GitHub Pages.
 - Custo: zero.
@@ -101,23 +101,20 @@ republicar; documentar em `docs/ops/rollback.md` antes do primeiro release.
 Prazo; peso do Three.js em celular fraco; erros de digitação em ~120 algoritmos de CFOP;
 acessibilidade de um cubo 3D; WebGL ausente.
 
-## Áreas de preocupação
-1. **Prazo versus escopo (alta).** CFOP completo (F2L com 41 casos, OLL com 57 e PLL com 21),
-   mais a trilha de camadas, o 3D e o aviso de privacidade não cabem em 40 minutos. Opções:
-   (a) corte por incremento: 0 esqueleto; 1 motor + 3D + trilha de camadas completa;
-   2 CFOP Cross/F2L; 3 OLL e PLL completos; (b) 2-look: OLL com 7 casos e PLL com 6, em vez
-   dos 78; (c) estender o prazo. **Recomendo (a)**: a primeira versão no ar é o incremento 1,
-   e o resto entra em PRs seguintes, sem perder o objetivo de ter OLL e PLL completos.
-2. **Teste de usabilidade (média).** O critério de sucesso pede 3 a 5 pessoas, o que não cabe
-   em 40 minutos. Recomendo tratá-lo como critério de **pós-lançamento**, com data e
-   responsável definidos (pergunta em aberto do intent), e não como aceite da v1.
-3. **Dependência relevante (média).** O Three.js e a ferramenta de build precisam do seu
-   OK (ADR 0001). Alternativa mais leve: CSS 3D, com mais risco de retrabalho.
-4. **Metas de desempenho não confirmadas (baixa).** Os números do RNF são propostas minhas;
-   o PO precisa confirmar ou trocar.
-5. **Fonte do conteúdo (baixa).** Os algoritmos são práticas conhecidas da comunidade, mas
-   precisam de checagem por alguém que resolva o cubo; o teste CA-04 garante que funcionam,
-   não que sejam os mais usados nem os mais fáceis de ensinar.
+## Áreas de preocupação (todas resolvidas com o PO em 2026-12-04)
+1. **Prazo versus escopo.** CFOP completo (F2L 41 casos, OLL 57, PLL 21) mais camadas e 3D não
+   cabe em 40 minutos. **Decisão: entrega por incrementos.** A v1 no ar é o incremento 1
+   (motor, cubo 3D e trilha de camadas completa). Depois, em PRs seguintes: CFOP Cross/F2L e,
+   por fim, OLL e PLL completos. O objetivo final do intent não muda. RF-04 e CA-04 valem para
+   os incrementos de CFOP, não para a v1.
+2. **Teste de usabilidade.** **Decisão: pós-lançamento.** Critério de sucesso depois da v1 no
+   ar, não aceite da v1. Data e responsável seguem em aberto.
+3. **Dependências relevantes.** **Decisão: stack do ADR 0001 aprovada** (Vite, TypeScript,
+   Three.js, Vitest, ESLint, versões fixadas).
+4. **Metas de desempenho.** **Decisão: as propostas valem** (carga inicial sem o 3D abaixo de
+   3 s em 4G; 30 fps ou mais em celular médio).
+5. **Fonte do conteúdo.** Aberta, não bloqueia: os algoritmos precisam de checagem por alguém
+   que resolva o cubo; o CA-04 garante que funcionam, não que sejam os melhores para ensinar.
 
 ## Open questions
 - Papéis: tech lead, code owner e release manager.
