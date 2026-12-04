@@ -1,6 +1,5 @@
-const app = document.getElementById('app');
-if (app) {
-  const titulo = document.createElement('h1');
-  titulo.textContent = 'Cubo Mágico';
-  app.append(titulo);
-}
+import './styles.css';
+import { iniciarApp } from './ui/app';
+
+const raiz = document.getElementById('app');
+if (raiz) iniciarApp(raiz);

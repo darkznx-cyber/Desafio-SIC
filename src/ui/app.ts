@@ -1,0 +1,110 @@
+import { LICOES_CAMADAS } from '../content/layers';
+import { el } from './dom';
+import { montarLicao } from './lesson-view';
+import { criarAvisoDePrivacidade } from './privacy';
+import { criarProgresso, obterArmazenamento, type Progresso } from './progress';
+
+const IDS_CAMADAS = LICOES_CAMADAS.map((l) => l.id);
+
+function telaInicial(progresso: Progresso, rerenderizar: () => void): HTMLElement {
+  const feitas = progresso.quantas(IDS_CAMADAS);
+  const porcentagem = progresso.porcentagem(IDS_CAMADAS);
+  const primeiraPendente = LICOES_CAMADAS.find((l) => !progresso.estaConcluida(l.id)) ?? LICOES_CAMADAS[0]!;
+
+  const lista = el(
+    'ol',
+    { class: 'lista-de-licoes' },
+    ...LICOES_CAMADAS.map((l) =>
+      el(
+        'li',
+        {},
+        el('a', { href: `#/camadas/${l.numero}` }, `Lição ${l.numero}: ${l.titulo}`),
+        progresso.estaConcluida(l.id) ? el('span', { class: 'selo' }, ' ✓ concluída') : null,
+      ),
+    ),
+  );
+
+  const apagar = el('button', { type: 'button', class: 'secundario' }, 'Apagar meu progresso');
+  apagar.addEventListener('click', () => {
+    if (window.confirm('Apagar todo o seu progresso neste aparelho? Isso não pode ser desfeito.')) {
+      progresso.apagar();
+      rerenderizar();
+    }
+  });
+
+  return el(
+    'div',
+    { class: 'inicio' },
+    el('h1', { tabindex: '-1', id: 'titulo-da-pagina' }, 'Aprenda a resolver o cubo mágico'),
+    el('p', { class: 'objetivo' }, 'Um passo de cada vez, com um cubo 3D que mostra cada movimento. Para qualquer idade.'),
+    progresso.aviso ? el('p', { class: 'aviso', role: 'status' }, progresso.aviso) : null,
+    el(
+      'section',
+      { class: 'trilha', 'aria-labelledby': 'trilha-camadas' },
+      el('h2', { id: 'trilha-camadas' }, 'Para iniciantes: método de camadas'),
+      el('p', {}, 'Sete lições, da cruz branca até o cubo resolvido.'),
+      el(
+        'p',
+        { class: 'resumo-do-progresso' },
+        el('label', { for: 'barra-camadas' }, `${feitas} de ${IDS_CAMADAS.length} lições concluídas (${porcentagem}%)`),
+        el('progress', { id: 'barra-camadas', max: String(IDS_CAMADAS.length), value: String(feitas) }, `${porcentagem}%`),
+      ),
+      el('a', { href: `#/camadas/${primeiraPendente.numero}`, class: 'botao-link' }, feitas === 0 ? 'Começar' : 'Continuar'),
+      lista,
+    ),
+    el(
+      'section',
+      { class: 'trilha em-breve', 'aria-labelledby': 'trilha-cfop' },
+      el('h2', { id: 'trilha-cfop' }, 'Para avançados: CFOP'),
+      el('p', {}, 'Em breve: Cross, F2L, OLL e PLL, com todos os casos.'),
+    ),
+    el('div', { class: 'acoes-de-dados' }, apagar),
+  );
+}
+
+export function iniciarApp(raiz: HTMLElement): void {
+  const progresso = criarProgresso(obterArmazenamento(), IDS_CAMADAS);
+  const principal = el('main', { id: 'conteudo' });
+  let atual: { destruir: () => void } | null = null;
+  let primeiraRota = true;
+
+  const rota = (): void => {
+    atual?.destruir();
+    atual = null;
+    const combinacao = /^#\/camadas\/(\d+)$/.exec(window.location.hash);
+    const licao = combinacao ? LICOES_CAMADAS.find((l) => l.numero === Number(combinacao[1])) : undefined;
+
+    if (licao) {
+      const vista = montarLicao({
+        licao,
+        todas: LICOES_CAMADAS,
+        progresso,
+        aoMudarProgresso: () => undefined,
+      });
+      principal.replaceChildren(vista.elemento);
+      atual = vista;
+      document.title = `Lição ${licao.numero}: ${licao.titulo} — Cubo Mágico`;
+    } else {
+      principal.replaceChildren(telaInicial(progresso, rota));
+      document.title = 'Cubo Mágico — aprenda a resolver';
+    }
+    if (!primeiraRota) document.getElementById('titulo-da-pagina')?.focus();
+    primeiraRota = false;
+  };
+
+  const pular = el('a', { href: '#conteudo', class: 'pular' }, 'Ir para o conteúdo');
+  pular.addEventListener('click', (e) => {
+    e.preventDefault();
+    document.getElementById('titulo-da-pagina')?.focus();
+  });
+
+  const cabecalho = el(
+    'header',
+    { class: 'topo' },
+    el('a', { href: '#/', class: 'marca' }, 'Cubo Mágico'),
+  );
+  const rodape = el('footer', {}, criarAvisoDePrivacidade());
+  raiz.replaceChildren(pular, cabecalho, principal, rodape);
+  window.addEventListener('hashchange', rota);
+  rota();
+}
