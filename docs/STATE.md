@@ -3,18 +3,19 @@
 Atualizado em: 2026-12-04 por: agente (Claude Code)
 
 ## Fase atual
-Fase 0 concluída (Gate 0 aceito em 2026-12-04). Próxima: Fase 1 — Fundação do repositório (aguarda OK da lista do dry-run).
+Fase 1 — Fundação aplicada e commitada (c62c0ff). Aguarda o Gate 1 (confirmação do humano e ações dele).
 
 ## Gates aceitos
 | Gate | Artefato | Data | Quem aceitou | SHA |
 |---|---|---|---|---|
-| 0 | intent/0001-cubo-magico-tutorial/intent.md | 2026-12-04 | Usuário da sessão (PO ainda não nomeado; reaceitar se o PO for outra pessoa) | 1757869 |
+| 0 | intent/0001-cubo-magico-tutorial/intent.md | 2026-12-04 | Enzo Santos (usuário da sessão; PO provisório) | 1757869 |
 
 ## Papéis
-Briefing: **ninguém acumula função**. Nomes ainda não informados.
-- PO: a definir
+Briefing inicial: "ninguém acumula função". Ao pedir os nomes, só um foi informado.
+- Dono do repositório: Enzo Santos (GitHub: darkznx-cyber) — https://github.com/darkznx-cyber/Desafio-SIC
+- PO: Enzo Santos (provisório, aceitou o Gate 0)
 - Tech lead: a definir
-- Code owner: a definir
+- Code owner: a definir (precisa ser outra pessoa que não quem abre o PR; ver ação pendente)
 - Release manager: a definir
 - Donos de política: não há
 
@@ -28,24 +29,26 @@ Briefing: **ninguém acumula função**. Nomes ainda não informados.
 - 2026-12-04: sucesso → teste de usabilidade (3 a 5 pessoas) + progresso local visível no app.
 - 2026-12-04: prazo → primeira versão no ar em até 40 minutos. O agente sinalizou que não cabe tudo.
 - 2026-12-04: custo → zero (premissa do agente, não contestada).
+- 2026-12-04: ritmo → seguir o que o roteiro do modo exercício recomenda (fases encurtadas, 1 branch, 1 PR, sem --com-skill).
+- 2026-12-04: CFOP → a primeira versão inclui Cross, F2L, OLL e PLL (decisão do usuário). Risco de prazo sinalizado no intent.
+- 2026-12-04: remoto → https://github.com/darkznx-cyber/Desafio-SIC (registrado como `origin`; nenhum push feito).
+- 2026-12-04: jq instalado pelo usuário (winget). Os 2 hooks foram testados com entrada simulada: bloqueiam deploy em produção e edição de `.env`, e deixam passar comandos e arquivos normais.
 
 ## Perguntas pendentes
-- Nomes dos quatro papéis (bloqueia o Gate 0, pois define quem aceita).
-- Ritmo: modo exercício ajustado a 40 minutos? (bloqueia a Fase 1)
-- Profundidade do CFOP na primeira versão. (bloqueia a Fase 2)
-- Nome e dono do repositório no GitHub.
+- Nomes de tech lead, code owner e release manager (bloqueia a revisão do PR na Fase 6, não a Fase 2).
 - Data e responsável do teste de usabilidade.
 - Aviso de privacidade no app.
 
 ## Ações pendentes do humano
-- Criar o repositório remoto público no GitHub pessoal. Status: pendente.
-- Proteção de branch (PR obrigatório, aprovação do code owner, checks obrigatórios). Status: pendente.
-- Ativar o GitHub Pages. Status: pendente (depois do primeiro build).
+- Reiniciar o Claude Code/app para o PATH enxergar o jq. Sem o jq no PATH, os hooks **não bloqueiam nada** (falham abertos). Status: pendente.
+- Confirmar se o repositório remoto Desafio-SIC já existe e está vazio, e autorizar o push da branch. Status: pendente.
+- Proteção de branch em main (PR obrigatório, aprovação do code owner, checks obrigatórios). Status: pendente.
+- Ativar o GitHub Pages depois do primeiro build. Status: pendente.
 
 ## Bloqueios
-- Nenhum. Pendência: nomes dos papéis; o Gate 0 foi aceito pelo usuário da sessão.
+- Nenhum.
 
 ## Próximos passos
-1. PO aceita, ajusta ou rejeita o `intent.md`.
-2. Fase 1: `bootstrap.sh --plataforma github`, com a lista mostrada antes (dry-run).
-3. Fase 2: `spec.md` em plan mode.
+1. Gate 1: humano confirma a fundação.
+2. Fase 2: `spec.md` em plan mode, com RF, critérios de aceite, preocupações e no máximo 1 ADR (a stack).
+3. Fase 3: `plan.md` com dois incrementos (0 = walking skeleton, 1 = funcionalidade).
