@@ -16,11 +16,14 @@ para `intent/0002-tema-futurista/plan.md`.
   (`--duracao-tema: 300ms`) ficam fora do teste de cor.
 - **Regra de paleta (RF-06):** croma = (max−min)/255. Croma ≤ 0,10 é neutro; acima disso o
   matiz HSL precisa estar em **262°–300°** (violeta). Luminância relativa máxima de qualquer
-  token: 0,93 (nada de branco puro). Faixa e limites ficam como constantes no teste.
+  token: 0,93. **Refinado no build (inc. 1):** o branco do próprio cubo é `#f5f5f5` (luminância 0,91),
+  então só o teto de 0,93 não o barra. Regra extra: cor com luminância > 0,80 precisa de croma ≥ 0,035
+  (um tom visível); cinza claro sem tom é o branco do cubo. O teste prova que os 6 adesivos de
+  `COR_DA_FACE` (inclusive o branco) são barrados. Faixa e limites ficam em `tests/ajudantes/cor.ts`.
 - Valores iniciais candidatos (o **teste decide**; se um par falhar, ajusto o tom e registro):
   - escuro: fundo `#0f1117`, superfície `#181b24`, texto `#e6e8ef`, texto-suave `#a3a9ba`,
     borda `#2a2f3d`, borda-controle `#6b7389`, acento `#c084fc` (matiz 270°), texto-no-acento `#12091f`.
-  - claro: fundo `#e9ebf2`, superfície `#f3f4f9`, texto `#14161f`, texto-suave `#4a5063`,
+  - claro (ajustado no build, ver acima): fundo `#e1e4ee`, superfície `#eef0f8`, texto `#14161f`, texto-suave `#4a5063`,
     borda `#c4c8d6`, borda-controle `#6a7088`, acento `#7e22ce` (matiz 272°), texto-no-acento `#f5f0ff`.
   - Violeta `#a78bfa` foi descartado: matiz 255° fica perto do azul do cubo.
 - Estados (RF-14): "concluída" = ✓ + texto em acento + borda em acento; aviso/erro = prefixo

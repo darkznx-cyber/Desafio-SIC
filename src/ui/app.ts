@@ -74,7 +74,7 @@ export function iniciarApp(raiz: HTMLElement): () => void {
 
   // O aviso vale para qualquer tela; só existe no DOM quando há o que avisar.
   const desenharAviso = (): void => {
-    avisos.replaceChildren(...(progresso.aviso ? [el('p', { class: 'aviso', role: 'status' }, progresso.aviso)] : []));
+    avisos.replaceChildren(...(progresso.aviso ? [el('p', { class: 'aviso', role: 'status' }, el('strong', {}, 'Aviso:'), ` ${progresso.aviso}`)] : []));
   };
 
   const rota = (): void => {

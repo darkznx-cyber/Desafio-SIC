@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LICOES_CAMADAS } from '../src/content/layers';
 import { iniciarApp } from '../src/ui/app';
 import { CHAVE_DO_PROGRESSO } from '../src/ui/progress';
 import { TEXTO_DE_PRIVACIDADE } from '../src/ui/privacy';
@@ -100,6 +101,28 @@ describe('botão de tema no cabeçalho (CA-04)', () => {
     const { botao } = montar();
     expect(document.documentElement.dataset.tema).toBe('claro');
     expect(botao.getAttribute('aria-pressed')).toBe('false');
+  });
+});
+
+describe('estados não dependem só de cor (CA-09, RF-14)', () => {
+  it('lição concluída leva ✓ e a palavra "concluída", não só uma cor', () => {
+    localStorage.setItem(CHAVE_DO_PROGRESSO, JSON.stringify({ versao: 1, concluidas: [LICOES_CAMADAS[0]!.id] }));
+    const raiz = document.createElement('div');
+    document.body.append(raiz);
+    iniciarApp(raiz);
+    const selo = raiz.querySelector('.selo');
+    expect(selo?.textContent).toMatch(/✓/);
+    expect(selo?.textContent).toMatch(/concluída/);
+  });
+
+  it('o aviso de progresso ilegível começa com a palavra "Aviso:"', () => {
+    localStorage.setItem(CHAVE_DO_PROGRESSO, '{ não é json');
+    const raiz = document.createElement('div');
+    document.body.append(raiz);
+    iniciarApp(raiz);
+    const aviso = raiz.querySelector('.aviso');
+    expect(aviso).not.toBeNull();
+    expect(aviso!.textContent?.startsWith('Aviso:')).toBe(true);
   });
 });
 
