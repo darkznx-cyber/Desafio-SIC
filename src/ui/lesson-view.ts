@@ -3,6 +3,7 @@ import type { Cube } from '../engine/cube';
 import { formatMove, parse, type Move } from '../engine/notation';
 import { el } from './dom';
 import { descreverMovimento } from './descricao';
+import { reduzirMovimento } from './movimento';
 import { Player, VELOCIDADES, type EstadoDoPlayer, type Renderizador } from './player';
 import type { Progresso } from './progress';
 
@@ -123,9 +124,6 @@ export function montarLicao(opcoes: OpcoesDaLicao): { elemento: HTMLElement; des
   );
 
   // ---- lógica
-  const reduzirMovimento = (): boolean =>
-    typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
   const desenharMovimentos = (movs: readonly Move[], estado: EstadoDoPlayer): void => {
     listaDeMovimentos.replaceChildren(
       ...movs.map((m, i) => {
