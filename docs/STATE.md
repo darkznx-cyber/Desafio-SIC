@@ -3,11 +3,12 @@
 Atualizado em: 2026-12-04 por: agente (Claude Code)
 
 ## Fase atual
-Fase 0 — Contexto e intenção. `intent/0001-cubo-magico-tutorial/intent.md` em draft, aguardando o Gate 0.
+Fase 0 concluída (Gate 0 aceito em 2026-12-04). Próxima: Fase 1 — Fundação do repositório (aguarda OK da lista do dry-run).
 
 ## Gates aceitos
 | Gate | Artefato | Data | Quem aceitou | SHA |
 |---|---|---|---|---|
+| 0 | intent/0001-cubo-magico-tutorial/intent.md | 2026-12-04 | Usuário da sessão (PO ainda não nomeado; reaceitar se o PO for outra pessoa) | 1757869 |
 
 ## Papéis
 Briefing: **ninguém acumula função**. Nomes ainda não informados.
@@ -42,7 +43,7 @@ Briefing: **ninguém acumula função**. Nomes ainda não informados.
 - Ativar o GitHub Pages. Status: pendente (depois do primeiro build).
 
 ## Bloqueios
-- Gate 0 aguarda o aceite do PO, ainda não nomeado.
+- Nenhum. Pendência: nomes dos papéis; o Gate 0 foi aceito pelo usuário da sessão.
 
 ## Próximos passos
 1. PO aceita, ajusta ou rejeita o `intent.md`.
