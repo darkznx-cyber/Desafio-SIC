@@ -3,7 +3,7 @@
 Atualizado em: 2026-12-04 por: agente (Claude Code)
 
 ## Fase atual
-Fase 4 — Build. Gate 3 aceito (fe1f03f). Incremento em andamento: 0 (walking skeleton).
+Fase 4/5 — Build e testes. Gate 3 aceito (fe1f03f). Incrementos 0 e 1 (1a a 1g) implementados e commitados na branch; falta o verifier em contexto novo, o push (precisa de autorização) e o PR. CA-07 (Lighthouse) e CA-08 (Pages) pendentes.
 
 ## Gates aceitos
 | Gate | Artefato | Data | Quem aceitou | SHA |
@@ -53,6 +53,11 @@ Briefing inicial: "ninguém acumula função". Ao pedir os nomes, só um foi inf
 
 ## Bloqueios
 - Nenhum.
+
+## Evidência (último run local, 2026-12-04)
+- `npm run build`: ok (tsc + vite). `npm run lint`: limpo. `npm run test`: 8 arquivos, 125 testes passando. `npm audit --omit=dev`: 0 vulnerabilidades.
+- Navegador (painel do app): 3D anima, 20 movimentos tocam até o fim, progresso persiste após recarregar, JSON corrompido mostra aviso sem injetar HTML, 360 px sem rolagem horizontal, só requisições a localhost.
+- Não verificado: Lighthouse de acessibilidade, leitor de tela, `prefers-reduced-motion` no navegador (coberto só por teste unitário), celular real, CI no GitHub.
 
 ## Próximos passos
 1. Gate 1: humano confirma a fundação.

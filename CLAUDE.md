@@ -22,7 +22,13 @@ O `make` não existe no Windows: a fonte da verdade são os scripts do npm; o `M
 - Nunca editar teste para fazê-lo passar.
 
 ## Architecture
-- Preencher após a spec.
+- `src/engine/`: motor do cubo (27 cubies, notação). TS puro, sem DOM. Fonte da verdade do estado.
+- `src/content/`: lições e predicados (dados). Todo algoritmo novo precisa de teste de simulação.
+- `src/ui/`: telas, Player, progresso (localStorage), cubo 3D (`cube3d.ts`, Three.js carregado sob demanda).
+- `tests/`: testes transversais (sem URL externa, sem innerHTML/fetch).
+- Convenção dos movimentos: U=+y, R=+x, F=+z; horário olhando para a face. Cores: base branca (D), topo amarelo (U).
+- Render só com `textContent`/`el()` (`src/ui/dom.ts`); nunca `innerHTML`.
+- Nunca editar à mão: `package-lock.json`, `dist/`.
 
 ## Verifying your work
 - Rode build, test e lint antes de reportar qualquer tarefa como concluída e cole a saída.

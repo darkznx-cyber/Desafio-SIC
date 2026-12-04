@@ -56,6 +56,13 @@ Alterados:
 
 **Nota de execução (1b, 2026-12-04):** os casos da lição 2 (canto no topo com a cruz pronta, nas 3 orientações) foram achados por busca em força bruta e o teste prova que o canto só encaixa com 1, 3 e 5 repetições. Os demais algoritmos candidatos passaram no teste sem troca.
 
+**Notas de execução (1c a 1g, 2026-12-04):**
+- O motor devolvia `-0` em posições e rotações; o teste de animação (CA-02) achou, e a correção foi no motor (`cube.ts`), com teste próprio.
+- `tests/no-external-urls.test.ts` faz o **build real** numa pasta temporária (`vite build` programático) e varre o resultado; também prova que falha quando entra uma URL externa. Exigiu `@types/node` 24.19.4 (só dev, versão fixada).
+- Novos arquivos além do plano: `src/content/colors.ts`, `src/content/predicados.ts`, `src/ui/{animacao,descricao,dom,player}.ts` (+ testes) e `.claude/launch.json` (preview local).
+- `vite.config.ts`: `chunkSizeWarningLimit: 800`, porque o Three.js (~740 kB, 187 kB comprimido) fica num bloco tardio.
+- Não cumprido nesta fase: Lighthouse de acessibilidade (CA-07) e CA-08 (depende do humano ativar o Pages).
+
 ## Risks
 - **Mais arriscado: sinal da rotação + sincronia motor/3D (1a, 1c).** Mitigação: fatos conhecidos como teste (coluna do `R`, ordem 6 do `R U R' U'`) e o 3D ler o transform direto do estado.
 - 40 minutos não cobrem a v1 inteira com qualidade: se estourar, cortes na ordem: (1) velocidade ajustável e voltar, (2) lições 6 e 7 viram "em breve", (3) teste de URLs externas fica para o PR seguinte. Cada corte é seu (PO), não meu.
