@@ -4,6 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Cubo Mágico — aprenda a resolver</title>
+    <!-- Aplica o tema salvo antes da primeira pintura (sem piscar). Só aceita 'claro'; o resto vira 'escuro'. -->
+    <script>
+      try {
+        var t = localStorage.getItem('cubo-magico:tema');
+        document.documentElement.setAttribute('data-tema', t === 'claro' ? 'claro' : 'escuro');
+      } catch (e) {
+        document.documentElement.setAttribute('data-tema', 'escuro');
+      }
+    </script>
   </head>
   <body>
     <div id="app"></div>

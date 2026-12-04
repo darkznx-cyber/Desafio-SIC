@@ -3,6 +3,8 @@ import { COR_DA_FACE, faceDaNormal } from '../content/colors';
 import type { Cube, Cubie } from '../engine/cube';
 import type { Move } from '../engine/notation';
 import { dadosDoMovimento, easeInOut, indicesDaCamada } from './animacao';
+import { aoMudarMovimento, reduzirMovimento } from './movimento';
+import { MAX_PARTICULAS, avancarParticulas, gerarParticulas } from './particulas';
 import type { Renderizador } from './player';
 import { aplicarTransform, transformsDoEstado } from './transform3d';
 
@@ -19,6 +21,9 @@ function webglDisponivel(): boolean {
 
 const NOMES_DE_EIXO = ['x', 'y', 'z'] as const;
 const LIMITE_DE_INCLINACAO = 1.4;
+/** Pontos de luz: cor de reserva (a de verdade vem do token --cena-brilho) e teto de quadros. */
+const COR_DO_BRILHO_PADRAO = 0xc084fc;
+const INTERVALO_MINIMO_MS = 1000 / 30 - 2;
 
 /**
  * Cubo 3D. Cada um dos 27 cubies é um mesh cuja posição e rotação vêm direto do estado do
@@ -33,6 +38,13 @@ export class Cubo3D implements Renderizador {
   private readonly descartaveis: Array<{ dispose(): void }> = [];
   private readonly observador: ResizeObserver;
   private readonly sinal = new AbortController();
+  private readonly materialDosPontos: THREE.PointsMaterial;
+  private readonly atributoDosPontos: THREE.BufferAttribute;
+  private readonly posicoesDosPontos: Float32Array;
+  private readonly observadorDeTema: MutationObserver;
+  private readonly cancelarMovimento: () => void;
+  private reduzido = reduzirMovimento();
+  private quadro: number | null = null;
   private estado: Cube | null = null;
   /** Encerra o giro em andamento (se houver) devolvendo os cubies à cena. */
   private cancelarGiro: (() => void) | null = null;
@@ -64,6 +76,22 @@ export class Cubo3D implements Renderizador {
     this.raiz.rotation.order = 'YXZ';
     this.cena.add(this.raiz);
     this.montarCubies();
+
+    // Pontos de luz atrás do cubo (intent 0002): na cena, não na raiz, para ficarem fixos na vista;
+    // ficam em z ≤ Z_MAXIMO e o cubo, que escreve profundidade, os esconde. Não mexem nos adesivos.
+    this.posicoesDosPontos = gerarParticulas(MAX_PARTICULAS, 20260);
+    const geometriaDosPontos = new T.BufferGeometry();
+    this.atributoDosPontos = new T.BufferAttribute(this.posicoesDosPontos, 3);
+    geometriaDosPontos.setAttribute('position', this.atributoDosPontos);
+    this.materialDosPontos = new T.PointsMaterial({
+      color: COR_DO_BRILHO_PADRAO, size: 0.12, sizeAttenuation: true,
+      transparent: true, opacity: 0.6, depthTest: true, depthWrite: false,
+    });
+    const pontos = new T.Points(geometriaDosPontos, this.materialDosPontos);
+    pontos.frustumCulled = false;
+    this.cena.add(pontos);
+    this.descartaveis.push(geometriaDosPontos, this.materialDosPontos);
+
     this.aplicarVisao();
 
     const canvas = renderizador.domElement;
@@ -76,6 +104,55 @@ export class Cubo3D implements Renderizador {
     this.observador = new ResizeObserver(() => this.ajustarTamanho());
     this.observador.observe(host);
     this.ajustarTamanho();
+
+    // Segue o tema sem recriar o cubo, e para de animar com movimento reduzido ou aba oculta.
+    this.observadorDeTema = new MutationObserver(() => {
+      this.aplicarCores();
+      this.desenhar();
+    });
+    this.observadorDeTema.observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
+    this.cancelarMovimento = aoMudarMovimento((reduzir) => {
+      this.reduzido = reduzir;
+      this.atualizarLoop();
+    });
+    document.addEventListener('visibilitychange', () => this.atualizarLoop(), { signal: this.sinal.signal });
+    this.aplicarCores();
+    this.atualizarLoop();
+  }
+
+  /** Lê a cor do brilho do CSS (--cena-brilho): o tema é uma fonte da verdade só, no styles.css. */
+  private aplicarCores(): void {
+    const valor = getComputedStyle(this.host).getPropertyValue('--cena-brilho').trim();
+    if (/^#[0-9a-f]{6}$/i.test(valor)) this.materialDosPontos.color.set(valor);
+  }
+
+  /** Roda o loop dos pontos só com movimento permitido e aba visível; senão desenha uma pose estática. */
+  private atualizarLoop(): void {
+    if (!this.destruido && !this.reduzido && !document.hidden) {
+      this.iniciarLoop();
+      return;
+    }
+    if (this.quadro !== null) {
+      cancelAnimationFrame(this.quadro);
+      this.quadro = null;
+    }
+    if (!document.hidden) this.desenhar();
+  }
+
+  private iniciarLoop(): void {
+    if (this.quadro !== null) return;
+    let ultimo = performance.now();
+    const passo = (agora: number): void => {
+      if (this.destruido) return;
+      this.quadro = requestAnimationFrame(passo);
+      const ms = agora - ultimo;
+      if (ms < INTERVALO_MINIMO_MS) return; // no máximo 30 quadros por segundo
+      ultimo = agora;
+      avancarParticulas(this.posicoesDosPontos, Math.min(ms / 1000, 0.1));
+      this.atributoDosPontos.needsUpdate = true;
+      this.desenhar();
+    };
+    this.quadro = requestAnimationFrame(passo);
   }
 
   private montarCubies(): void {
@@ -232,8 +309,12 @@ export class Cubo3D implements Renderizador {
   destruir(): void {
     if (this.destruido) return;
     this.destruido = true;
+    if (this.quadro !== null) cancelAnimationFrame(this.quadro);
+    this.quadro = null;
     this.sinal.abort();
     this.observador.disconnect();
+    this.observadorDeTema.disconnect();
+    this.cancelarMovimento();
     this.descartaveis.forEach((d) => d.dispose());
     this.renderizador.forceContextLoss();
     this.renderizador.dispose();

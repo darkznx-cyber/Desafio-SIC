@@ -2,7 +2,9 @@ import { LICOES_CAMADAS } from '../content/layers';
 import { el } from './dom';
 import { montarLicao } from './lesson-view';
 import { criarAvisoDePrivacidade } from './privacy';
+import { reduzirMovimento } from './movimento';
 import { CHAVE_DO_PROGRESSO, criarProgresso, obterArmazenamento, type Progresso } from './progress';
+import { criarTema } from './tema';
 
 const IDS_CAMADAS = LICOES_CAMADAS.map((l) => l.id);
 
@@ -72,7 +74,7 @@ export function iniciarApp(raiz: HTMLElement): () => void {
 
   // O aviso vale para qualquer tela; só existe no DOM quando há o que avisar.
   const desenharAviso = (): void => {
-    avisos.replaceChildren(...(progresso.aviso ? [el('p', { class: 'aviso', role: 'status' }, progresso.aviso)] : []));
+    avisos.replaceChildren(...(progresso.aviso ? [el('p', { class: 'aviso', role: 'status' }, el('strong', {}, 'Aviso:'), ` ${progresso.aviso}`)] : []));
   };
 
   const rota = (): void => {
@@ -119,13 +121,31 @@ export function iniciarApp(raiz: HTMLElement): () => void {
     document.getElementById('titulo-da-pagina')?.focus();
   });
 
+  const tema = criarTema(obterArmazenamento(), document.documentElement, { reduzirMovimento });
+  const botaoDeTema = el(
+    'button',
+    { type: 'button', class: 'tema-botao', 'aria-pressed': String(tema.atual === 'escuro') },
+    'Tema escuro',
+  );
+  botaoDeTema.addEventListener('click', () => {
+    tema.alternar();
+    botaoDeTema.setAttribute('aria-pressed', String(tema.atual === 'escuro'));
+  });
+
   const cabecalho = el(
     'header',
     { class: 'topo' },
     el('a', { href: '#/', class: 'marca' }, 'Cubo Mágico'),
+    botaoDeTema,
   );
   const rodape = el('footer', {}, criarAvisoDePrivacidade());
-  raiz.replaceChildren(pular, cabecalho, avisos, principal, rodape);
+  // Decorativo: grade e cubo de arame ao fundo, só em CSS. Fora da ordem de leitura e do foco.
+  const fundo = el(
+    'div',
+    { class: 'fundo-ambiente', 'aria-hidden': 'true' },
+    el('div', { class: 'cubo-fio' }, ...Array.from({ length: 6 }, () => el('span'))),
+  );
+  raiz.replaceChildren(pular, fundo, cabecalho, avisos, principal, rodape);
   window.addEventListener('hashchange', rota);
   window.addEventListener('storage', aoArmazenar);
   rota();

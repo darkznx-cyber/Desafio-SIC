@@ -1,32 +1,83 @@
 /* Sem fontes nem recursos externos (RF-08): só fontes do sistema. */
+
+/*
+ * Temas (intent 0002). Toda cor da interface vem destes tokens; fora dos dois blocos não há cor
+ * literal (tests/tema-css.test.ts confere). O escuro é o padrão: vale também sem data-tema.
+ * Paleta: grafite e prata com um acento violeta. Nenhuma cor do cubo (nem o branco dele).
+ * O cubo 3D das lições mantém as cores reais dos adesivos; só o palco ao redor muda.
+ */
+:root,
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+  --texto: #e4e7f0;
+  --texto-suave: #a3a9ba;
+  --fundo: #0f1117;
+  --superficie: #181b24;
+  --suave: #232838;
+  --borda: #2a2f3d;
+  --borda-controle: #6d7385;
+  --acento: #c084fc;
+  --texto-no-acento: #12091f;
+  --foco: #c084fc;
+  --aviso-fundo: #1f2230;
+  --aviso-borda: #8e93a3;
+  --aviso-texto: #e4e7f0;
+  --cena-centro: #272c3f;
+  --cena-borda: #0c0e14;
+  --cena-brilho: #c084fc;
+  --brilho: #c084fc59;
+  --grade: #c084fc12;
+  --fio: #c084fc40;
+}
+
+:root[data-tema='claro'] {
+  color-scheme: light;
+  --texto: #14161f;
+  --texto-suave: #4a5063;
+  --fundo: #e1e4ee;
+  --superficie: #eef0f8;
+  --suave: #d0d4e5;
+  --borda: #c0c4d4;
+  --borda-controle: #6c7084;
+  --acento: #7e22ce;
+  --texto-no-acento: #f5f0ff;
+  --foco: #7e22ce;
+  --aviso-fundo: #d6d9e8;
+  --aviso-borda: #5d6272;
+  --aviso-texto: #14161f;
+  --cena-centro: #eef0f8;
+  --cena-borda: #cbd0e2;
+  --cena-brilho: #7e22ce;
+  --brilho: #7e22ce40;
+  --grade: #7e22ce14;
+  --fio: #7e22ce33;
+}
+
 :root {
-  --texto: #1b1b1f;
-  --fundo: #fbfbfd;
-  --superficie: #ffffff;
-  --borda: #c9cad3;
-  --borda-forte: #767885; /* contraste 4,5:1: bordas de controles (WCAG 1.4.11) */
-  --destaque: #0a54d6; /* contraste 6,6:1 sobre branco */
-  --destaque-texto: #ffffff;
-  --suave: #eef2fc;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   line-height: 1.5;
   color: var(--texto);
   background: var(--fundo);
+  accent-color: var(--acento);
+  --duracao-tema: 300ms;
 }
 
 * { box-sizing: border-box; }
 body { margin: 0; }
 
-a { color: var(--destaque); }
-:focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; border-radius: 4px; }
+a { color: var(--acento); }
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; border-radius: 4px; }
 
 .pular {
-  position: absolute; left: 0.5rem; top: -4rem; background: var(--superficie);
-  padding: 0.5rem 0.75rem; border: 2px solid var(--destaque); z-index: 10;
+  position: absolute; left: 0.5rem; top: -4rem; background: var(--superficie); color: var(--texto);
+  padding: 0.5rem 0.75rem; border: 2px solid var(--acento); z-index: 10;
 }
 .pular:focus { top: 0.5rem; }
 
-.topo { padding: 0.75rem 1rem; border-bottom: 1px solid var(--borda); background: var(--superficie); }
+.topo {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+  padding: 0.75rem 1rem; border-bottom: 1px solid var(--borda); background: var(--superficie);
+}
 .marca { font-weight: 700; font-size: 1.15rem; text-decoration: none; color: var(--texto); }
 
 main { max-width: 64rem; margin: 0 auto; padding: 1rem; }
@@ -39,30 +90,33 @@ h1:focus { outline: none; }
 .trilha.em-breve { opacity: 0.85; border-style: dashed; }
 .lista-de-licoes { padding-left: 1.5rem; }
 .lista-de-licoes li { margin: 0.35rem 0; }
-.selo { color: #146c2e; font-weight: 600; }
-.aviso { background: #fff4d6; border: 1px solid #c79100; border-radius: 8px; padding: 0.6rem 0.8rem; }
+.selo { color: var(--acento); font-weight: 600; }
+.aviso {
+  background: var(--aviso-fundo); color: var(--aviso-texto); border: 1px solid var(--aviso-borda);
+  border-left-width: 6px; border-radius: 8px; padding: 0.6rem 0.8rem;
+}
 .resumo-do-progresso label { display: block; margin-bottom: 0.25rem; }
 progress { width: 100%; height: 1rem; }
 
 button, .botao-link, select {
   font: inherit; min-height: 44px; min-width: 44px; padding: 0.5rem 0.9rem;
-  border-radius: 8px; border: 2px solid var(--destaque); background: var(--superficie); color: var(--destaque);
+  border-radius: 8px; border: 2px solid var(--acento); background: var(--superficie); color: var(--acento);
   cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
 }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
-button.principal, .botao-link { background: var(--destaque); color: var(--destaque-texto); }
-button.secundario, select { border-color: var(--borda-forte); color: var(--texto); }
+button.principal, .botao-link { background: var(--acento); color: var(--texto-no-acento); }
+button.secundario, select { border-color: var(--borda-controle); color: var(--texto); }
 button[aria-pressed='true'] { background: var(--suave); }
-button.concluir[aria-pressed='true'] { background: #e3f6e8; border-color: #146c2e; color: #0f4d21; }
+button.concluir[aria-pressed='true'] { background: var(--suave); border-color: var(--acento); color: var(--acento); }
 .botao-link { margin: 0.5rem 0; }
 
 .link-voltar { display: inline-block; padding: 0.5rem 0; }
 .ajuda { margin: 0.5rem 0 1rem; }
-.ajuda summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--destaque); }
+.ajuda summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--acento); }
 
 .palco { display: grid; gap: 1rem; grid-template-columns: 1fr; align-items: start; }
 .cubo3d {
-  width: 100%; aspect-ratio: 1 / 1; max-height: 70vh; background: radial-gradient(circle at 50% 40%, #ffffff, #e4e8f4);
+  width: 100%; aspect-ratio: 1 / 1; max-height: 70vh; background: radial-gradient(circle at 50% 40%, var(--cena-centro), var(--cena-borda));
   border: 1px solid var(--borda); border-radius: 12px; overflow: hidden; cursor: grab;
 }
 .cubo3d canvas { display: block; width: 100%; height: 100%; }
@@ -75,10 +129,10 @@ button.concluir[aria-pressed='true'] { background: #e3f6e8; border-color: #146c2
 .movimentos { display: flex; flex-wrap: wrap; gap: 0.35rem; list-style: none; margin: 0; padding: 0; }
 .movimentos li {
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 1.15rem;
-  padding: 0.2rem 0.55rem; border: 2px solid var(--borda-forte); border-radius: 6px; background: var(--superficie);
+  padding: 0.2rem 0.55rem; border: 2px solid var(--borda-controle); border-radius: 6px; background: var(--superficie);
 }
-.movimentos li.feito { background: var(--suave); color: #3b4a6b; }
-.movimentos li.proximo { border-color: var(--destaque); font-weight: 700; }
+.movimentos li.feito { background: var(--suave); color: var(--texto-suave); }
+.movimentos li.proximo { border-color: var(--acento); font-weight: 700; }
 .agora { margin: 0; min-height: 3rem; padding: 0.6rem 0.8rem; background: var(--suave); border-radius: 8px; }
 .controles { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .controles label { display: inline-flex; align-items: center; gap: 0.4rem; }
@@ -87,13 +141,82 @@ button.concluir[aria-pressed='true'] { background: #e3f6e8; border-color: #146c2
 
 .acoes-de-dados { margin: 1.5rem 0; }
 footer { max-width: 64rem; margin: 0 auto; padding: 0 1rem 2rem; }
-.privacidade { font-size: 0.9rem; color: #43454f; border-top: 1px solid var(--borda); padding-top: 0.75rem; }
+.privacidade { font-size: 0.9rem; color: var(--texto-suave); border-top: 1px solid var(--borda); padding-top: 0.75rem; }
 
 @media (min-width: 56rem) {
   .palco { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
   h1 { font-size: 2rem; }
 }
 
+/* ---- Animação discreta (intent 0002). Tudo abaixo some com prefers-reduced-motion. ---- */
+
+/* Fundo ambiente: grade fina que deriva devagar e um cubo de arame translúcido, atrás do conteúdo. */
+.fundo-ambiente {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+}
+.fundo-ambiente::before {
+  content: ''; position: absolute; inset: -48px;
+  background-image: linear-gradient(var(--grade) 1px, transparent 1px), linear-gradient(90deg, var(--grade) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 30%, var(--texto) 0%, transparent 75%);
+  mask-image: radial-gradient(ellipse at 50% 30%, var(--texto) 0%, transparent 75%);
+  animation: deriva-grade 60s linear infinite;
+}
+@keyframes deriva-grade {
+  to { transform: translate(48px, 48px); }
+}
+.cubo-fio {
+  position: absolute; right: 7vw; bottom: 9vh; width: 160px; height: 160px;
+  transform-style: preserve-3d; transform: perspective(900px) rotateX(-24deg) rotateY(30deg);
+  animation: girar-cubo 90s linear infinite;
+}
+.cubo-fio span { position: absolute; inset: 0; border: 1px solid var(--fio); }
+.cubo-fio span:nth-child(1) { transform: translateZ(80px); }
+.cubo-fio span:nth-child(2) { transform: rotateY(90deg) translateZ(80px); }
+.cubo-fio span:nth-child(3) { transform: rotateY(180deg) translateZ(80px); }
+.cubo-fio span:nth-child(4) { transform: rotateY(-90deg) translateZ(80px); }
+.cubo-fio span:nth-child(5) { transform: rotateX(90deg) translateZ(80px); }
+.cubo-fio span:nth-child(6) { transform: rotateX(-90deg) translateZ(80px); }
+@keyframes girar-cubo {
+  from { transform: perspective(900px) rotateX(-24deg) rotateY(0deg); }
+  to { transform: perspective(900px) rotateX(-24deg) rotateY(360deg); }
+}
+
+/* Micro-interações: brilho fino de borda ao passar o mouse e ao focar; o anel de foco continua. */
+.trilha, button, .botao-link, select { transition: box-shadow 200ms ease, border-color 200ms ease, background-color 200ms ease; }
+.trilha:hover,
+.trilha:focus-within { border-color: var(--acento); box-shadow: 0 0 0 1px var(--brilho), 0 0 20px var(--brilho); }
+button:hover:not(:disabled),
+.botao-link:hover,
+select:hover { box-shadow: 0 0 0 1px var(--brilho), 0 0 14px var(--brilho); }
+
+/* Entrada suave do conteúdo ao trocar de tela. */
+main > * { animation: entrar 220ms ease-out backwards; }
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+/* Troca de tema: só enquanto a classe existe (o script a põe na hora do clique, nunca no carregamento). */
+@media (prefers-reduced-motion: no-preference) {
+  :root.tema-em-transicao,
+  :root.tema-em-transicao *,
+  :root.tema-em-transicao *::before,
+  :root.tema-em-transicao *::after {
+    transition: background-color var(--duracao-tema) ease, color var(--duracao-tema) ease,
+      border-color var(--duracao-tema) ease, box-shadow var(--duracao-tema) ease !important;
+  }
+}
+
+@media (max-width: 40rem) {
+  .cubo-fio { display: none; }
+}
+
+@media print {
+  .fundo-ambiente { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  *,
+  *::before,
+  *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

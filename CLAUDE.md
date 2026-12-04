@@ -24,10 +24,11 @@ O `make` não existe no Windows: a fonte da verdade são os scripts do npm; o `M
 ## Architecture
 - `src/engine/`: motor do cubo (27 cubies, notação). TS puro, sem DOM. Fonte da verdade do estado.
 - `src/content/`: lições e predicados (dados). Todo algoritmo novo precisa de teste de simulação.
-- `src/ui/`: telas, Player, progresso (localStorage), cubo 3D (`cube3d.ts`, Three.js carregado sob demanda).
+- `src/ui/`: telas, Player, progresso (localStorage), cubo 3D (`cube3d.ts`, Three.js carregado sob demanda), tema escuro/claro (`tema.ts`, `movimento.ts`, pontos de luz em `particulas.ts`).
 - `tests/`: testes transversais (sem URL externa, sem innerHTML/fetch).
 - Convenção dos movimentos: U=+y, R=+x, F=+z; horário olhando para a face. Cores: base branca (D), topo amarelo (U).
 - Render só com `textContent`/`el()` (`src/ui/dom.ts`); nunca `innerHTML`.
+- Cores só por tokens nos dois blocos de tema de `src/styles.css`; nada de cor literal fora deles e nenhuma cor do cubo na interface (`tests/tema-css.test.ts` confere). O cubo 3D mantém as cores reais.
 - Nunca editar à mão: `package-lock.json`, `dist/`.
 
 ## Verifying your work
